@@ -11,7 +11,9 @@ import {
   RotateCcw, 
   Loader2, 
   CheckCircle2, 
-  AlertTriangle 
+  AlertTriangle,
+  Clock,
+  Lock
 } from 'lucide-react';
 
 interface ScratchGameProps {
@@ -46,6 +48,39 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
   const [isScratchingActive, setIsScratchingActive] = useState(false);
   const [revealPercentage, setRevealPercentage] = useState(0);
 
+  // Cooldown States (1 Hour play limits)
+  const [lastPlayTime, setLastPlayTime] = useState<number>(0); // Store epoch seconds
+  const [cooldownSeconds, setCooldownSeconds] = useState<number>(0);
+
+  // Active cooldown ticker effect
+  useEffect(() => {
+    if (lastPlayTime <= 0) {
+      setCooldownSeconds(0);
+      return;
+    }
+
+    const checkCooldown = () => {
+      const now = Math.floor(Date.now() / 1000);
+      const diff = (lastPlayTime + 3600) - now;
+      setCooldownSeconds(diff > 0 ? diff : 0);
+    };
+
+    checkCooldown();
+    const interval = setInterval(checkCooldown, 1000);
+    return () => clearInterval(interval);
+  }, [lastPlayTime]);
+
+  const formatCooldown = (secs: number) => {
+    if (secs <= 0) return '';
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    const s = secs % 60;
+    if (h > 0) {
+      return `${h}h ${m}m ${s}s`;
+    }
+    return `${m}m ${s}s`;
+  };
+
   // Fetch balances of user on load
   const fetchUserData = async () => {
     setIsLoadingUser(true);
@@ -74,11 +109,27 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
         .eq('coin_symbol', 'SCRATCH_COUNT')
         .maybeSingle();
 
+      // 4. Fetch SCRATCH_LAST_TIME
+      const { data: lastTimeData } = await supabase
+        .from('user_balances')
+        .select('amount')
+        .eq('user_id', userId)
+        .eq('coin_symbol', 'SCRATCH_LAST_TIME')
+        .maybeSingle();
+
       setBalances({
         gld: gldData?.amount || 0,
         pi: piData?.amount || 0,
         scratchCount: scratchData?.amount || 0
       });
+
+      // Get last played timestamp from DB or local storage fallback
+      const dbLastTime = lastTimeData?.amount || 0;
+      const localLastTimeStr = localStorage.getItem(`scratch_last_played_${userId}`);
+      const localLastTime = localLastTimeStr ? parseInt(localLastTimeStr, 10) : 0;
+      
+      const selectedLastTime = Math.max(dbLastTime, localLastTime);
+      setLastPlayTime(selectedLastTime);
     } catch (err) {
       console.error("Error reading scratch user balances:", err);
     } finally {
@@ -126,6 +177,10 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
   }, [isWaitingForAd, adClickTime]);
 
   const handleWatchAd = () => {
+    if (cooldownSeconds > 0) {
+      setAdMessage({ type: 'error', text: 'You can only scratch cards once every hour.' });
+      return;
+    }
     if (isWaitingForAd) return;
     setAdMessage({ type: 'info', text: 'Opening ad... Keep tab open for 4 seconds to unlock!' });
     setAdClickTime(Date.now());
@@ -272,6 +327,7 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
     // Safety check double invocation
     setGameState('REVEALED');
     const wonGld = cards[selectedCardIdx].value;
+    const nowEpoch = Math.floor(Date.now() / 1000);
     
     setIsSavingProgress(true);
     try {
@@ -295,6 +351,15 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
             user_id: userId,
             coin_symbol: 'SCRATCH_COUNT',
             amount: nextCount
+          }, { onConflict: 'user_id,coin_symbol' }),
+
+        // Record last play time (1 hour restriction)
+        supabase
+          .from('user_balances')
+          .upsert({
+            user_id: userId,
+            coin_symbol: 'SCRATCH_LAST_TIME',
+            amount: nowEpoch
           }, { onConflict: 'user_id,coin_symbol' })
       ];
 
@@ -315,6 +380,9 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
       const results = await Promise.all(updates);
       const firstErr = results.find(r => r.error);
       if (firstErr) throw firstErr.error;
+
+      // Update local storage
+      localStorage.setItem(`scratch_last_played_${userId}`, nowEpoch.toString());
 
       // Safe secondary insert into transactions list
       try {
@@ -349,6 +417,7 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
         pi: isPiMilestone ? parseFloat((balances.pi + 1).toFixed(4)) : balances.pi,
         scratchCount: nextCount
       });
+      setLastPlayTime(nowEpoch);
 
       // Synchronize in main app navigation
       onBalanceUpdate();
@@ -435,15 +504,22 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
 
             <button
               onClick={handleWatchAd}
-              disabled={isWaitingForAd}
-              className={`w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2.5 transition-all outline-none border active:scale-98 relative overflow-hidden shadow-lg ${
-                isWaitingForAd 
-                  ? 'bg-white/5 border-white/10 text-gray-500 cursor-not-allowed' 
-                  : 'bg-gold hover:bg-yellow-400 border-gold shadow-gold/20 text-black text-sm font-black uppercase tracking-wider'
+              disabled={isWaitingForAd || cooldownSeconds > 0}
+              className={`w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2.5 transition-all outline-none border relative overflow-hidden shadow-lg ${
+                cooldownSeconds > 0
+                  ? 'bg-white/5 border-white/10 text-zinc-500 cursor-not-allowed'
+                  : isWaitingForAd 
+                    ? 'bg-white/5 border-white/10 text-gray-500 cursor-not-allowed' 
+                    : 'bg-gold hover:bg-yellow-400 border-gold shadow-gold/20 text-black text-sm font-black uppercase tracking-wider active:scale-98'
               }`}
               id="watch-scratch-ad-btn"
             >
-              {isWaitingForAd ? (
+              {cooldownSeconds > 0 ? (
+                <>
+                  <Lock className="w-5 h-5 text-zinc-500 animate-pulse" />
+                  <span>PLAYABLE IN {formatCooldown(cooldownSeconds)}</span>
+                </>
+              ) : isWaitingForAd ? (
                 <>
                   <Loader2 className="w-5 h-5 animate-spin" />
                   <span>Watching sponsored ad... (4s)</span>
@@ -455,7 +531,9 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
                 </>
               )}
             </button>
-            <span className="text-[9px] text-gray-600 mt-2.5 font-medium">Allows continuous replays. Exits on reveal.</span>
+            <span className="text-[9px] text-gray-600 mt-2.5 font-medium">
+              {cooldownSeconds > 0 ? "You can only scratch cards once every hour" : "Requires a 4-sec video watch focus to unlock cards."}
+            </span>
           </motion.div>
         )}
 
@@ -630,13 +708,20 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
 
                 {/* Bottom guide and button */}
                 <div className="flex flex-col gap-2.5 w-full max-w-sm">
-                  <button
-                    onClick={() => setGameState('AD_WALL')}
-                    className="w-full py-3.5 rounded-xl bg-gold text-black font-extrabold text-sm uppercase tracking-wider hover:bg-yellow-400 transition-all active:scale-[0.98]"
-                    id="btn-play-again-scratch"
-                  >
-                    Watch Another Ad To Play Again
-                  </button>
+                  {cooldownSeconds > 0 ? (
+                    <div className="w-full py-3.5 rounded-xl bg-white/5 border border-white/5 text-zinc-500 font-bold text-xs flex items-center justify-center gap-2 select-none">
+                      <Clock className="w-4 h-4 text-zinc-500 animate-pulse" />
+                      <span>NEXT CARD IN {formatCooldown(cooldownSeconds)}</span>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setGameState('AD_WALL')}
+                      className="w-full py-3.5 rounded-xl bg-gold text-black font-extrabold text-sm uppercase tracking-wider hover:bg-yellow-400 transition-all active:scale-[0.98]"
+                      id="btn-play-again-scratch"
+                    >
+                      Watch Another Ad To Play Again
+                    </button>
+                  )}
                   <button
                     onClick={handleExitingAndRefresh}
                     className="w-full py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-gray-400 hover:text-white transition-all text-xs font-bold"
