@@ -206,41 +206,137 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
 
     // Reset size to accommodate styles
     const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width || 300;
-    canvas.height = rect.height || 180;
+    canvas.width = rect.width || 320;
+    canvas.height = rect.height || 200;
 
-    // Fill with modern holographic metallic scratch finish
-    // Dark metallic gradient with scratch text
+    // 1. Base Luxury Golden Foil Gradient with high visual contrast
     const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    grad.addColorStop(0, '#D4AF37'); // Metallic Gold
-    grad.addColorStop(0.3, '#AA7C11');
-    grad.addColorStop(0.5, '#F3E5AB'); // Light gold highlight
-    grad.addColorStop(0.7, '#A67C1E');
-    grad.addColorStop(1, '#FFDF00');
+    grad.addColorStop(0.0, '#CF9E38'); // Deep gold
+    grad.addColorStop(0.2, '#FFEFA6'); // Glinting reflective highlight
+    grad.addColorStop(0.4, '#B3811B'); // Dark bronze gold
+    grad.addColorStop(0.6, '#FFF8D0'); // Champagne shine
+    grad.addColorStop(0.8, '#D8A73E'); // Vintage premium gold
+    grad.addColorStop(1.0, '#8E5E04'); // Shaded ambient border reflection
 
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Overlay dust/noise to simulate authentic scratch surface
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    for (let i = 0; i < 200; i++) {
-      const rx = Math.random() * canvas.width;
-      const ry = Math.random() * canvas.height;
-      ctx.fillRect(rx, ry, 2, 2);
+    // 2. Fine holographic brushed lines
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 1;
+    for (let i = 4; i < canvas.height; i += 5) {
+      ctx.beginPath();
+      ctx.moveTo(4, i);
+      ctx.lineTo(canvas.width - 4, i);
+      ctx.stroke();
+    }
+    
+    // Diagonal reflective laser flare bands
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.lineWidth = 2.5;
+    for (let i = -100; i < canvas.width; i += 75) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i + 140, canvas.height);
+      ctx.stroke();
     }
 
-    // Border
-    ctx.strokeStyle = '#8B6508';
+    // 3. Sacred Luxury Geometric Ornaments (Circular mandala medallion)
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)';
+    ctx.lineWidth = 1.5;
+    
+    // Draw centered rings
+    ctx.beginPath();
+    ctx.arc(canvas.width / 2, canvas.height / 2, 45, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(canvas.width / 2, canvas.height / 2, 50, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.beginPath();
+    ctx.arc(canvas.width / 2, canvas.height / 2, 55, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 4. Detailed Corner Brackets (Traditional ticket notches)
+    const margin = 12;
+    const cornerSize = 18;
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.lineWidth = 2;
+    
+    // Top-Left
+    ctx.beginPath();
+    ctx.moveTo(margin, margin + cornerSize);
+    ctx.lineTo(margin, margin);
+    ctx.lineTo(margin + cornerSize, margin);
+    ctx.stroke();
+    // Top-Right
+    ctx.beginPath();
+    ctx.moveTo(canvas.width - margin, margin + cornerSize);
+    ctx.lineTo(canvas.width - margin, margin);
+    ctx.lineTo(canvas.width - margin - cornerSize, margin);
+    ctx.stroke();
+    // Bottom-Left
+    ctx.beginPath();
+    ctx.moveTo(margin, canvas.height - margin - cornerSize);
+    ctx.lineTo(margin, canvas.height - margin);
+    ctx.lineTo(margin + cornerSize, canvas.height - margin);
+    ctx.stroke();
+    // Bottom-Right
+    ctx.beginPath();
+    ctx.moveTo(canvas.width - margin, canvas.height - margin - cornerSize);
+    ctx.lineTo(canvas.width - margin, canvas.height - margin);
+    ctx.lineTo(canvas.width - margin - cornerSize, canvas.height - margin);
+    ctx.stroke();
+
+    // 5. Luxury Gold Leaf Shimmers
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    for (let i = 0; i < 50; i++) {
+      const rx = Math.random() * (canvas.width - 24) + 12;
+      const ry = Math.random() * (canvas.height - 24) + 12;
+      const size = Math.random() * 2 + 1;
+      ctx.fillRect(rx, ry, size, size);
+    }
+
+    // 6. Deluxe Outer Double-Border Frames
+    ctx.strokeStyle = '#5A3E08'; // Outer border
     ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
 
-    // Text instructions printed on top
-    ctx.fillStyle = '#111827';
-    ctx.font = 'bold 15px sans-serif';
+    ctx.strokeStyle = '#FFF6CB'; // Outer shiny line
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
+
+    // 7. Engraved Text Presentation (Etched stamp)
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('SCRATCH WITH FINGER', canvas.width / 2, canvas.height / 2 - 12);
-    ctx.fillText('OR MOUSE HERE', canvas.width / 2, canvas.height / 2 + 12);
+
+    // Etched deep shadow text (Emboss offset)
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.font = '900 12px sans-serif';
+    ctx.fillText('★ ATHENA PLATINUM ★', canvas.width / 2 + 1, canvas.height / 2 - 19);
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('SCRATCH WITH MOUSE', canvas.width / 2 + 1, canvas.height / 2 + 16);
+    ctx.fillText('OR SWIPE FINGER HERE', canvas.width / 2 + 1, canvas.height / 2 + 30);
+
+    // Front high-fidelity dark metal text
+    ctx.fillStyle = '#29210F';
+    ctx.font = '900 12px sans-serif';
+    ctx.fillText('★ ATHENA PLATINUM ★', canvas.width / 2, canvas.height / 2 - 20);
+    ctx.fillStyle = '#3E3214';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('SCRATCH WITH MOUSE', canvas.width / 2, canvas.height / 2 + 15);
+    ctx.fillText('OR SWIPE FINGER HERE', canvas.width / 2, canvas.height / 2 + 29);
+
+    // Center icon badge
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+    ctx.beginPath();
+    ctx.arc(canvas.width / 2, canvas.height / 2 - 2, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFEFA6';
+    ctx.font = '10px Arial';
+    ctx.fillText('✨', canvas.width / 2, canvas.height / 2 - 2);
 
     // Clear event listeners when cleaned up
   }, [gameState, selectedCardIdx]);
@@ -546,46 +642,61 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
             exit={{ opacity: 0, scale: 0.95 }}
             className="flex flex-col items-center w-full py-1"
           >
-            <h4 className="text-zinc-300 text-xs font-extrabold uppercase tracking-widest text-center mb-1">Select 1 of 3 scratch cards</h4>
-            <span className="text-[10px] text-gray-500 text-center mb-6">Which card hides the grand 0.1 GLD prize?</span>
+            <h4 className="text-amber-400/90 text-xs font-black uppercase tracking-widest text-center mb-1 drop-shadow">Select Your Fortune Card</h4>
+            <span className="text-[10px] text-gray-400 text-center mb-6 max-w-xs leading-normal">
+              Touch one of the certified gold-leaf cards below to unlock your scratch ticket.
+            </span>
 
             {/* Selection Grid */}
-            <div className="grid grid-cols-3 gap-3 w-full max-w-sm mb-6">
+            <div className="grid grid-cols-3 gap-3.5 w-full max-w-sm mb-6">
               {cards.map((card, idx) => (
                 <motion.div
                   key={card.id}
                   onClick={() => handleSelectCard(idx)}
-                  whileHover={{ y: -6, scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="aspect-[2/3] rounded-2xl bg-gradient-to-b from-[#1c2438] to-[#121927] border border-gold/15 cursor-pointer flex flex-col justify-between p-3 flex-shrink-0 text-center hover:border-gold/45 shadow-lg group relative overflow-hidden"
+                  whileHover={{ y: -6, scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
+                  className="aspect-[2/3] rounded-2xl bg-gradient-to-b from-[#192135] via-[#0e1424] to-[#080d19] border border-gold/20 cursor-pointer flex flex-col justify-between p-3 flex-shrink-0 text-center hover:border-gold/60 hover:shadow-[0_0_20px_rgba(212,175,55,0.22)] transition-all duration-300 group relative overflow-hidden"
                 >
-                  {/* Decorative Background Texture */}
-                  <div className="absolute inset-0 bg-gold/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                  {/* Luxury Corner Ornaments (Traditional metal frame brackets) */}
+                  <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t border-l border-gold/20 group-hover:border-gold/70 rounded-tl-sm transition-all duration-300" />
+                  <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t border-r border-gold/20 group-hover:border-gold/70 rounded-tr-sm transition-all duration-300" />
+                  <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b border-l border-gold/20 group-hover:border-gold/70 rounded-bl-sm transition-all duration-300" />
+                  <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b border-r border-gold/20 group-hover:border-gold/70 rounded-br-sm transition-all duration-300" />
+
+                  {/* Shifter Glare Sweep */}
+                  <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-gold/5 to-transparent -translate-x-full group-hover:animate-shimmer pointer-events-none" />
                   
-                  <span className="text-[9px] font-black tracking-widest text-[#d5b056]/35 group-hover:text-gold/60 transition-colors uppercase mt-1">CARD #{card.id}</span>
+                  <span className="text-[9px] font-black tracking-widest text-gold/30 group-hover:text-gold/80 transition-colors uppercase mt-1">CARD #{card.id}</span>
                   
-                  <div className="w-12 h-12 rounded-full bg-gold/10 border border-gold/20 flex items-center justify-center mx-auto my-2 group-hover:bg-gold/20 transition-all">
-                    <Coins className="w-5 h-5 text-gold animate-pulse" />
+                  <div className="relative my-2 flex items-center justify-center">
+                    {/* Pulsing Aura Behind Icon */}
+                    <div className="absolute w-12 h-12 rounded-full bg-gold/10 group-hover:bg-gold/20 blur-md transition-all duration-300" />
+                    
+                    <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#26314f] to-[#121927] border border-gold/20 flex items-center justify-center relative z-10 group-hover:border-gold/50 transition-colors">
+                      <Sparkles className="w-4 h-4 text-gold animate-pulse" />
+                    </div>
                   </div>
 
-                  <span className="text-[8px] text-gray-500 font-bold uppercase tracking-wider group-hover:text-gray-400 mb-1">REVEAL REWARD</span>
+                  <span className="text-[8px] text-zinc-400 font-extrabold uppercase tracking-widest group-hover:text-gold transition-colors mb-1">
+                    DRAW
+                  </span>
                 </motion.div>
               ))}
             </div>
 
             {/* Footer progress indicator */}
-            <div className="w-full bg-white/[0.02] border border-white/5 rounded-2xl p-3 text-center">
-              <div className="flex items-center justify-between text-[11px] mb-1.5 text-gray-400 font-semibold px-1">
+            <div className="w-full bg-[#111726] border border-white/5 rounded-2xl p-4 text-center">
+              <div className="flex items-center justify-between text-[11px] mb-2 text-gray-400 font-semibold px-1">
                 <span>Progress to +1 PI Network:</span>
                 <span className="text-purple-400 font-black">{balances.scratchCount % 100} / 100</span>
               </div>
-              <div className="w-full h-2.5 bg-black/40 rounded-full overflow-hidden border border-white/5">
+              <div className="w-full h-2.5 bg-black/40 rounded-full overflow-hidden border border-white/5 p-[2px]">
                 <div 
-                  className="h-full bg-gradient-to-r from-purple-500 to-indigo-600 transition-all duration-300" 
+                  className="h-full rounded-full bg-gradient-to-r from-purple-500 via-indigo-500 to-pink-500 transition-all duration-500 shadow-[0_0_8px_rgba(147,51,234,0.5)]" 
                   style={{ width: `${balances.scratchCount % 100}%` }}
                 />
               </div>
-              <span className="text-[8px] text-gray-600 font-bold block mt-1 uppercase tracking-tighter">Every 100 cards scratched awards you 1 PI!</span>
+              <span className="text-[8px] text-gray-500 font-bold block mt-2 uppercase tracking-wider">Every 100 cards scratched awards you 1 PI!</span>
             </div>
           </motion.div>
         )}
@@ -599,19 +710,26 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
             exit={{ opacity: 0, scale: 0.95 }}
             className="flex flex-col items-center w-full"
           >
-            <h4 className="text-zinc-300 text-xs font-black uppercase tracking-widest mb-4">Scratch Card #{selectedCardIdx + 1}</h4>
+            <h4 className="text-zinc-400 text-xs font-black uppercase tracking-widest mb-4">Scratch Card #{selectedCardIdx + 1}</h4>
 
             {/* Interactive Canvas Board */}
-            <div className="relative w-full max-w-[320px] aspect-[16/10] bg-[#1a2135] border border-gold/20 rounded-2xl overflow-hidden shadow-2xl flex flex-col items-center justify-center p-6 select-none cursor-grab active:cursor-grabbing mb-4">
+            <div className="relative w-full max-w-[320px] aspect-[16/10] bg-[#0c101c] border-2 border-[#caa43a]/40 rounded-2xl overflow-hidden shadow-[0_15px_35px_rgba(0,0,0,0.6),_0_0_30px_rgba(202,164,58,0.15)] flex flex-col items-center justify-center p-6 select-none cursor-grab active:cursor-grabbing mb-4">
               
-              {/* Prize Behind */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none select-none">
-                <Coins className="w-10 h-10 text-gold mb-1 dropdown-shadow animate-pulse" />
-                <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Athena Certified Premium</span>
-                <span className="text-2xl font-black text-transparent bg-clip-text bg-gold-gradient mt-1">
+              {/* Starry Gold Backing Grid Behind Canvas */}
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.12)_0%,transparent_75%)] pointer-events-none select-none" />
+              <div className="absolute top-3 left-3 text-[7px] text-gold/30 font-mono tracking-widest select-none">ATHENA // HIGH-ROLL</div>
+              <div className="absolute bottom-3 right-3 text-[7px] text-gold/30 font-mono tracking-widest select-none">REWARD // VERIFIED</div>
+              
+              {/* Prize Behind (Visually Stunning Reveal Area) */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none select-none p-4">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#caa43a]/10 to-yellow-500/10 border border-gold/30 flex items-center justify-center mb-1.5 shadow-[0_0_15px_rgba(212,175,55,0.2)]">
+                  <Coins className="w-6 h-6 text-gold animate-[spin_10s_linear_infinite]" />
+                </div>
+                <span className="text-[9px] uppercase font-bold text-[#caa43a] tracking-widest">ATHENA SECURE VOUCHER</span>
+                <span className="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-gold to-yellow-400 drop-shadow-md tracking-tight mt-1">
                   +{cards[selectedCardIdx]?.value} GLD
                 </span>
-                <span className="text-[8px] text-gray-600 font-bold uppercase mt-1">Scratch to reveal details</span>
+                <span className="text-[8px] text-gray-500 font-bold uppercase tracking-widest mt-1">Athena Central Ledger</span>
               </div>
 
               {/* Foreground Canvas Overlay */}
@@ -624,7 +742,7 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
                 onTouchStart={handleTouchStart}
                 onTouchMove={handleTouchMove}
                 onTouchEnd={stopDrawing}
-                className="absolute inset-0 w-full h-full z-10 block rounded-2xl touch-none"
+                className="absolute inset-0 w-full h-full z-10 block rounded-2xl touch-none transition-shadow"
               />
             </div>
 
