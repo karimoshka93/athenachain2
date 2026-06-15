@@ -66,6 +66,7 @@ import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import SpinWheel from './components/SpinWheel';
 import SlotsGame from './components/SlotsGame';
 import SnakeGame from './components/SnakeGame';
+import ScratchGame from './components/ScratchGame';
 
 // --- Version Control (Force Reload) ---
 const APP_VERSION = '2026051206'; // Increment version to force cache bypass
@@ -2736,6 +2737,7 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
   const [showSlots, setShowSlots] = useState(false);
   const [showPepeCave, setShowPepeCave] = useState(false);
   const [showSnakeGame, setShowSnakeGame] = useState(false);
+  const [showScratch, setShowScratch] = useState(false);
   const sections = [
     {
       title: t('common.account'),
@@ -2770,6 +2772,7 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
       items: [
         { name: t('common.wheel') || 'Wheel of Fortune', internalName: 'Wheel of Fortune', icon: <Zap className="w-5 h-5" />, isGame: true, gameType: 'wheel' },
         { name: t('common.slots') || 'Athena Slots', internalName: 'Athena Slots', icon: <Trophy className="w-5 h-5" />, isGame: true, gameType: 'slots' },
+        { name: 'Scratch Cards', internalName: 'Scratch Cards', icon: <Gem className="w-5 h-5 text-gold animate-pulse" />, isGame: true, gameType: 'scratch' },
         { name: 'MAHJONG', internalName: 'Mahjong', icon: <Gamepad2 className="w-5 h-5 text-gold" />, isGame: true, gameType: 'mahjong', isPaused: true },
         { name: 'SNAKE MINER', internalName: 'Snake Miner', icon: <Gamepad2 className="w-5 h-5 text-green-500" />, isGame: true, gameType: 'snake-game' },
         { name: 'PEPE CAVE', internalName: 'PEPE CAVE', icon: <Gamepad2 className="w-5 h-5 text-green-400" />, isGame: true, gameType: 'pepe-cave' },
@@ -2837,6 +2840,7 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
                     if (item.gameType === 'slots') setShowSlots(true);
                     if (item.gameType === 'pepe-cave') setShowPepeCave(true);
                     if (item.gameType === 'snake-game') setShowSnakeGame(true);
+                    if (item.gameType === 'scratch') setShowScratch(true);
                   }
                 }}
                 className={`flex flex-col items-center gap-2 p-3 rounded-2xl bg-white/5 border border-white/5 relative group cursor-pointer ${(item.isInstall || item.isGame || item.isActive) ? '' : 'opacity-60 grayscale'} ${(item as any).isPaused ? 'opacity-40 grayscale cursor-not-allowed' : ''}`}
@@ -2946,6 +2950,26 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
               onBalanceUpdate(); // Refresh balance after game
             }} 
           />
+        )}
+      </AnimatePresence>
+
+      {/* Scratch Cards Game Modal */}
+      <AnimatePresence>
+        {showScratch && (
+          <div className="fixed inset-0 bg-black/90 z-[100] flex items-center justify-center p-6 backdrop-blur-sm">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="w-full max-w-md animate-fade-in"
+            >
+              <ScratchGame 
+                userId={userId} 
+                onBalanceUpdate={onBalanceUpdate} 
+                onClose={() => setShowScratch(false)} 
+              />
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
 
