@@ -184,11 +184,12 @@ const SnakeGame: React.FC<SnakeGameProps> = ({ onClose, userId }) => {
     const size = canvas.width / GRID_SIZE;
 
     // Clear background
-    ctx.fillStyle = '#050505';
+    ctx.fillStyle = '#07090E';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Draw Grid (Subtle)
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+    ctx.strokeStyle = 'rgba(232, 193, 90, 0.045)';
+    ctx.lineWidth = 1;
     for(let i=0; i<GRID_SIZE; i++) {
       ctx.beginPath();
       ctx.moveTo(i * size, 0); ctx.lineTo(i * size, canvas.height);
@@ -199,43 +200,51 @@ const SnakeGame: React.FC<SnakeGameProps> = ({ onClose, userId }) => {
     }
 
     // Draw Snake
-    ctx.fillStyle = '#4ADE80'; // Green
     snake.forEach((seg, i) => {
-      // Body shape - slightly rounded
+      ctx.fillStyle = i === 0 ? '#6EE7B7' : '#22C55E';
       ctx.beginPath();
-      ctx.roundRect(seg.x * size + 1, seg.y * size + 1, size - 2, size - 2, 4);
+      ctx.roundRect(seg.x * size + 1.5, seg.y * size + 1.5, size - 3, size - 3, 5);
       ctx.fill();
       
       // Eyes for head
       if (i === 0) {
-        ctx.fillStyle = 'black';
+        ctx.fillStyle = '#07090E';
         const eyeSize = size / 5;
-        // Directional eyes
-        if (direction.y === -1) { // Up
+        if (direction.y === -1) {
           ctx.fillRect(seg.x * size + size/4, seg.y * size + size/4, eyeSize, eyeSize);
           ctx.fillRect(seg.x * size + size*3/4 - eyeSize, seg.y * size + size/4, eyeSize, eyeSize);
-        } else if (direction.y === 1) { // Down
+        } else if (direction.y === 1) {
           ctx.fillRect(seg.x * size + size/4, seg.y * size + size*3/4 - eyeSize, eyeSize, eyeSize);
           ctx.fillRect(seg.x * size + size*3/4 - eyeSize, seg.y * size + size*3/4 - eyeSize, eyeSize, eyeSize);
-        } else if (direction.x === -1) { // Left
+        } else if (direction.x === -1) {
           ctx.fillRect(seg.x * size + size/4, seg.y * size + size/4, eyeSize, eyeSize);
           ctx.fillRect(seg.x * size + size/4, seg.y * size + size*3/4 - eyeSize, eyeSize, eyeSize);
-        } else { // Right
+        } else {
           ctx.fillRect(seg.x * size + size*3/4 - eyeSize, seg.y * size + size/4, eyeSize, eyeSize);
           ctx.fillRect(seg.x * size + size*3/4 - eyeSize, seg.y * size + size*3/4 - eyeSize, eyeSize, eyeSize);
         }
-        ctx.fillStyle = '#4ADE80';
       }
     });
 
-    // Draw Food
-    ctx.fillStyle = '#F87171'; // Red
+    // Draw Food with soft radial glow
+    const fx = food.x * size + size / 2;
+    const fy = food.y * size + size / 2;
+    const glow = ctx.createRadialGradient(fx, fy, 1, fx, fy, size * 0.85);
+    glow.addColorStop(0, 'rgba(232, 193, 90, 0.45)');
+    glow.addColorStop(1, 'rgba(232, 193, 90, 0)');
+    ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(food.x * size + size/2, food.y * size + size/2, size/2 - 2, 0, Math.PI * 2);
+    ctx.arc(fx, fy, size * 0.85, 0, Math.PI * 2);
     ctx.fill();
-    // Leaf
-    ctx.fillStyle = '#22C55E';
-    ctx.fillRect(food.x * size + size/2 - 1, food.y * size + 2, 2, 4);
+
+    ctx.fillStyle = '#F59E0B';
+    ctx.beginPath();
+    ctx.arc(fx, fy, size/2 - 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FEF3C7';
+    ctx.beginPath();
+    ctx.arc(fx - size * 0.12, fy - size * 0.12, size * 0.1, 0, Math.PI * 2);
+    ctx.fill();
 
   }, [snake, food, direction]);
 

@@ -1,0 +1,1383 @@
+{
+  "common": {
+    "dashboard": "خانه",
+    "wallet": "کیف پول",
+    "tasks": "وظایف",
+    "mainnet": "شبکه اصلی",
+    "profile": "پروفایل",
+    "account": "حساب",
+    "settings": "تنظیمات",
+    "logout": "خروج از حساب",
+    "comingSoon": "به زودی",
+    "save": "ذخیره",
+    "cancel": "لغو",
+    "confirm": "تأیید",
+    "back": "بازگشت",
+    "loading": "در حال بارگذاری...",
+    "success": "موفق",
+    "error": "خطا",
+    "verifySync": "تأیید و همگام‌سازی",
+    "syncing": "در حال همگام‌سازی...",
+    "athenaChain": "Athena Chain",
+    "futureOfDigitalGold": "آینده طلای دیجیتال",
+    "referral": "دعوت دوستان",
+    "trading": "معاملات",
+    "spotTrading": "Spot Trading",
+    "futures": "Futures",
+    "p2p": "P2P Trading",
+    "convert": "Convert",
+    "finance": "مالی",
+    "staking": "Staking",
+    "earn": "Athena Earn",
+    "card": "Crypto Card",
+    "loans": "Loans",
+    "games": "بازی‌ها",
+    "wheel": "گردونه شانس",
+    "slots": "اسلات آتنا",
+    "crash": "بازی کرش",
+    "dice": "Dice",
+    "support": "پشتیبانی",
+    "helpCenter": "مرکز راهنما",
+    "liveVideo": "Live Video",
+    "referrals": "Referrals",
+    "accountBtn": "حساب",
+    "academy": "آکادمی آتنا",
+    "installApp": "نصب برنامه"
+  },
+  "referral": {
+    "title": "Referral System",
+    "referralCode": "Referral Code",
+    "referralLink": "Referral Link",
+    "copy": "Copy",
+    "share": "Share",
+    "totalReferrals": "Total Referrals",
+    "activeReferrals": "Active Referrals",
+    "attention": "ATTENTION: ACTIVATION RULES",
+    "rule1": "User must register and complete a weekly strike.",
+    "rule2": "Wallet balance must reach at least 10 GLD.",
+    "rule3": "Profile must have username, real name, and phone number added.",
+    "rewardsDesc": "Referees get 0.5 GLD welcome bonus. Referrers get 5% bonus on active referrals.",
+    "giftBoxes": "Community Reward Boxes",
+    "box1Title": "1 Ethereum Reward",
+    "box2Title": "0.1 Bitcoin Reward",
+    "loadingProgress": "Loading progress...",
+    "systemCurrentShare": "System Current Share",
+    "yourShare": "Your Projected Share",
+    "activeStatusTitle": "Referral Status",
+    "email": "Email",
+    "status": "Status",
+    "active": "Active",
+    "pending": "Pending",
+    "setupRequired": "Referral Identity Required",
+    "setupDesc": "Please set a unique username in your Profile to activate your Referral Link and start earning.",
+    "goToProfile": "Set Username Now",
+    "inviteFriends": "Invite Friends Now",
+    "copyCode": "Copy Code",
+    "copyLink": "Copy Link"
+  },
+  "dashboard": {
+    "welcome": "Welcome back",
+    "balance": "موجودی کل",
+    "mining": "Mining",
+    "claim": "Claim",
+    "startMining": "Start Mining",
+    "market": "Market",
+    "viewAll": "مشاهده همه",
+    "miningSpeed": "Mining Speed",
+    "activeMiners": "Active Miners",
+    "pioneerNode": "نود پیشگام",
+    "installApp": "نصب برنامه آتنا",
+    "installDesc": "افزودن به صفحه اصلی برای دسترسی سریع",
+    "install": "نصب",
+    "sessionComplete": "Session Complete",
+    "currentSession": "Current Session Earnings",
+    "timeRemaining": "Time Remaining",
+    "mining_active": "MINING...",
+    "finished": "FINISHED",
+    "claimReward": "دریافت پاداش",
+    "q4Pool": "استخر Q4 2026",
+    "currentPointsBalance": "موجودی امتیاز فعلی",
+    "gldBalance": "موجودی GLD",
+    "pointsUnit": "امتیاز",
+    "ptsShort": "امتیاز",
+    "q4Allocation": "تخصیص Q4 2026",
+    "miningAndPoints": "استخراج و جمع‌آوری امتیاز",
+    "miningLockedDesc": "استخراج محدود شده است · از دکمه کناری هر ساعت امتیاز بگیرید",
+    "miningNodeRestricted": "گره استخراج · محدود.",
+    "restricted": "محدود.",
+    "pointsCollection": "جمع‌آوری امتیاز",
+    "hourlyLimit": "هر ساعت ۱ کلیک",
+    "cooldown": "انتظار",
+    "watchingAd": "تبلیغ...",
+    "saving": "ذخیره...",
+    "distributionLabel": "توزیع ۶۹ میلیون GLD بر اساس فعالیت.",
+    "networkEconomics": "اقتصاد شبکه و عرضه",
+    "gldReserve": "ذخیره GLD",
+    "totalMinedSystem": "کل استخراج شده در سیستم",
+    "totalInvestments": "کل سرمایه‌گذاری‌ها",
+    "totalAdRevenue": "کل درآمد تبلیغات",
+    "preSale": "پیش‌فروش",
+    "preSaleTokens": "۱۰۰ میلیون توکن",
+    "preSaleDist": "۶۹ میلیون توکن در سه‌ماهه چهارم ۲۰۲۶ بر اساس سیستم امتیاز توزیع می‌شود",
+    "targetTotalSupply": "کل عرضه هدف",
+    "targetSupplyValue": "۱ میلیارد توکن GLD + ۲۵۰ میلیون GLD برای تیم اصلی",
+    "financialPartners": "شرکای مالی",
+    "topBackersCustody": "حامیان برتر · نگهداری تأیید شده",
+    "verified": "تأیید شده",
+    "verifiedBackers": "حامیان تأیید شده",
+    "ecosystemSecure": "ضامن‌های اکوسیستم Athena Chain",
+    "globalMarket": "بازار جهانی",
+    "asset": "دارایی",
+    "price": "قیمت",
+    "change24h": "۲۴ ساعته",
+    "listingSoon": "به‌زودی لیست می‌شود",
+    "comingSoon": "به زودی"
+  },
+  "announcement": {
+    "title": "GLD Staking system will begin",
+    "dateRange": "May 1-2",
+    "firstPoint": "First: If your balance exceeds 1000 GLD, all balances above 1000 GLD will be locked for 3 years, and you cannot pass the Mainnent Checklist without this.",
+    "secondPoint": "Second: Your remaining balance will have various staking options that contribute to the current mining rate."
+  },
+  "reservation": {
+    "title": "GLD Reservation System",
+    "subtitle": "Prepare your account for Mainnet checklist",
+    "stage1_title": "1. System Reinforcement Lockout",
+    "stage1_desc": "Protocol requirement: Balances exceeding 1000 GLD must be locked for 3 years to ensure network stability.",
+    "stage1_status_over": "{amount} GLD will be locked for 3 years",
+    "stage1_status_ok": "Balance within limits (Completed)",
+    "stage2_title": "2. Optional Strategy Reservation",
+    "stage2_desc": "Select a portion of your remaining balance to reserve. Higher reservations boost your mining rate.",
+    "select_percent": "Select Percentage",
+    "select_duration": "Select Duration",
+    "months_3": "3 Months",
+    "months_6": "6 Months",
+    "year_1": "1 Year",
+    "confirm_btn": "Start Reservation",
+    "completed_all": "Reservation Completed",
+    "completed_desc": "Your account is now ready for the next stage of the Mainnet checklist.",
+    "excess": "Excess Amount",
+    "locked_until": "Locked until",
+    "watch_tutorial": "Watch Tutorial Video"
+  },
+  "profile": {
+    "subtitle": "Personal details & Security",
+    "username": "Username",
+    "email": "Email Address",
+    "notSet": "Not set",
+    "setUsername": "Set Unique Username",
+    "accountIntegrity": "Account Integrity",
+    "securityAnalysis": "Security & Trust Analysis",
+    "gld_reservation": "GLD Reservation",
+    "reservation_desc": "Lock system for Mainnet preparation",
+    "checking": "Checking",
+    "integrityDesc": "\"We are currently verifying your account history to ensure compliance with our security protocols. This process is automatic.\""
+  },
+  "more": {
+    "title": "سایر خدمات",
+    "description": "اکوسیستم آتنا را کاوش کنید",
+    "scratchCards": "کارت‌های اسکرچ",
+    "aiAndInnovation": "هوش مصنوعی و نوآوری",
+    "supportCenter": "مرکز پشتیبانی",
+    "supportDesc": "نیاز به کمک دارید؟ ۲۴/۷",
+    "paused": "متوقف",
+    "gotIt": "متوجه شدم!"
+  },
+  "mainnet": {
+    "title": "نقشه راه شبکه اصلی",
+    "description": "مراحل راه‌اندازی Athena Chain را دنبال کنید"
+  },
+  "wallet": {
+    "assets": "Assets",
+    "bridgeToAthena": "Bridge to Athena",
+    "history": "Transaction History",
+    "send": "ارسال",
+    "receive": "دریافت",
+    "swap": "Swap",
+    "migrationDetected": "انتقال شناسایی شد",
+    "walletVerified": "کیف پول تأیید شد",
+    "migrationFound": "دارایی‌های Digital Gold V1 یافت شد",
+    "legacySynced": "دارایی‌های قبلی همگام‌سازی شد",
+    "syncLegacy": "همگام‌سازی دارایی‌های قبلی",
+    "portfolio": "سبد دارایی",
+    "portfolioDesc": "دارایی‌های جهانی خود را مدیریت کنید",
+    "realTimeDisclaimer": "قیمت‌های لحظه‌ای بازار (GLD تا زمان لیست شدن ثابت است)",
+    "assetList": "فهرست دارایی‌ها",
+    "noAssets": "دارایی یافت نشد.",
+    "syncToMigrate": "برای انتقال روی همگام‌سازی کلیک کنید",
+    "soon": "به زودی"
+  },
+  "tasks": {
+    "title": "وظایف و پاداش‌ها",
+    "description": "Earn GLD by supporting the network",
+    "daily": "Daily Tasks",
+    "mission": "Mission Center",
+    "complete": "Complete",
+    "completed": "Completed",
+    "watchAdTitle": "تماشای تبلیغ (تجدید هر ۱ ساعت)",
+    "every1Hour": "هر ۱ ساعت",
+    "earnPointsDesc": "با حمایت از شبکه امتیاز کسب کنید",
+    "watchAdBtn": "تماشای تبلیغ",
+    "claimRewardBtn": "دریافت +۱۰",
+    "revisitBtn": "بازدید مجدد",
+    "doneBtn": "انجام شد",
+    "nextIn": "زمان باقی‌مانده",
+    "rewarded": "پاداش داده شد",
+    "pointsUnit": "امتیاز"
+  },
+  "kyc": {
+    "title": "احراز هویت KYC",
+    "verified": "تأیید شده",
+    "pending": "در انتظار",
+    "failed": "ناموفق",
+    "realName": "نام واقعی",
+    "phone": "شماره تلفن",
+    "date": "تاریخ تأیید",
+    "status": "وضعیت KYC",
+    "identityEligibility": "وضعیت هویت و واجد شرایط بودن",
+    "walletNotSynced": "کیف پول همگام‌سازی نشده",
+    "walletNotSyncedDesc": "ابتدا کیف پول قبلی خود را همگام‌سازی کنید.",
+    "goBack": "بازگشت",
+    "verifyingIdentity": "در حال بررسی هویت...",
+    "kycVerified": "KYC تأیید شد",
+    "mainnetEligible": "واجد شرایط شبکه اصلی",
+    "verificationFailed": "تأیید ناموفق",
+    "failedStage3": "ناموفق. منتظر مرحله ۳ KYC بمانید.",
+    "failedStage3Desc": "بازیابی اطلاعات مرحله ۲ انجام نشد.",
+    "returnToProfile": "بازگشت به پروفایل",
+    "bridgedNote": "هویت شما برای انتقال به شبکه اصلی تأیید شد."
+  },
+  "settings": {
+    "title": "تنظیمات",
+    "language": "زبان",
+    "changePassword": "تغییر رمز عبور",
+    "deleteAccount": "حذف حساب کاربری",
+    "oldPassword": "Old Password",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm New Password",
+    "forgotPassword": "Forgot Password?",
+    "deleteWarning": "This action is permanent and cannot be undone.",
+    "deleteConfirmText": "Type 'DELETE' to confirm",
+    "deleteButton": "PERMANENTLY DELETE ACCOUNT",
+    "subtitle": "تنظیمات برنامه و امنیت",
+    "updateSecurity": "به‌روزرسانی امنیت ورود",
+    "removeAllData": "حذف دائمی تمام داده‌ها"
+  },
+  "pepe": {
+    "title": "PEPE CAVE",
+    "entering": "Entering Cave...",
+    "gateLocked": "Gate Locked",
+    "gateDesc": "Match 6 pairs of ancient symbols to unlock the PEPE Cave entrance.",
+    "revealSuccess": "Success! You found {{amount}} PEPE coins in this corner of the cave!",
+    "alreadyExplored": "You have already explored a cell in this round! Wait for the next cave opening.",
+    "alreadyClaimed": "This specific corner has already been cleared by another explorer!",
+    "rewardTitle": "Today's Reward",
+    "nextRound": "Next",
+    "rulesTitle": "Cave Exploration Rules",
+    "rule1": "New cave formations appear every 4 hours GMT (0, 4, 8, 12, 16, 20:00).",
+    "rule2": "Each cave contains exactly 10,000 PEPE spread across 100 cells.",
+    "rule3": "Users can claim only ONE cell per round. Be quick!",
+    "rule4": "You must solve the security puzzle to enter the cave each time.",
+    "goBack": "Go Back"
+  },
+  "checklist": {
+    "title": "Mainnet Checklist",
+    "description": "Essential steps to prepare for token migration",
+    "step1": "Register Real Name & Phone",
+    "step1Desc": "Status checked from Profile > Account section",
+    "step2": "Pass KYC Verification",
+    "step2Desc": "Requires Stage 1, 2, and Stage 3 readiness",
+    "step3": "Complete 75% Athena Academy",
+    "step3Desc": "Check your educational progress in Academy",
+    "step4": "Earn at least 200 GLD",
+    "step4Desc": "Accumulate 200 GLD through mining and activities",
+    "step5": "Open Decentralized Wallet",
+    "step6": "Sign Knowledge Agreement",
+    "step7": "Participate in Testnet",
+    "step8": "Final Migration to Mainnet",
+    "waiting": "Waiting",
+    "pending": "Pending",
+    "completed": "Completed"
+  },
+  "academy": {
+    "module": "Modules",
+    "progress": "Eligibility Progress",
+    "requirement": "Requirement",
+    "requirementDesc": "You must answer 75% of the questions correctly; this is a requirement for the Mainnet Checklist.",
+    "backToModules": "Back to Modules",
+    "steps": "Steps",
+    "educationalPath": "Educational path to Mainnet governance",
+    "courseVideo": "Course Video",
+    "videoComingSoon": "YouTube Links Coming Soon",
+    "knowledgeTest": "Knowledge Test",
+    "courses": {
+      "1": {
+        "title": "Introduction to Athena Chain",
+        "description": "Foundations of the high-performance decentralized infrastructure",
+        "questions": {
+          "1": {
+            "text": "What is the primary goal of Athena Chain?",
+            "options": [
+              "High-performance decentralized infrastructure",
+              "A simple social media platform",
+              "A centralized cloud storage",
+              "A gaming-only console"
+            ]
+          },
+          "2": {
+            "text": "What consensus mechanism does Athena use?",
+            "options": [
+              "Proof of Work",
+              "Proof of Stake (PoS)",
+              "Proof of History",
+              "Proof of Authority"
+            ]
+          },
+          "3": {
+            "text": "How many transactions per second (TPS) can Athena handle?",
+            "options": [
+              "100 TPS",
+              "1,000 TPS",
+              "10,000 TPS",
+              "100,000+ TPS"
+            ]
+          },
+          "4": {
+            "text": "What is the name of the native token?",
+            "options": [
+              "GEM",
+              "ATH",
+              "PI",
+              "BTC"
+            ]
+          },
+          "5": {
+            "text": "Is Athena compatible with EVM (Ethereum Virtual Machine)?",
+            "options": [
+              "Yes",
+              "No",
+              "Only for NFTs",
+              "Only for Staking"
+            ]
+          }
+        }
+      },
+      "2": {
+        "title": "Mining & Rewards (ATH/GEM)",
+        "description": "Learn how to maximize your earnings in the ecosystem",
+        "questions": {
+          "6": {
+            "text": "How often can you claim mining rewards?",
+            "options": [
+              "Every hour",
+              "Every 12 hours",
+              "Every 24 hours",
+              "Once a week"
+            ]
+          },
+          "7": {
+            "text": "What is the secondary token earned during mining?",
+            "options": [
+              "ATH",
+              "GEM",
+              "GLD",
+              "USDT"
+            ]
+          },
+          "8": {
+            "text": "Can you boost your mining speed?",
+            "options": [
+              "No, it's fixed",
+              "Yes, via referrals and staking",
+              "Only by paying monthly",
+              "Only on weekends"
+            ]
+          },
+          "9": {
+            "text": "What happens to GEM tokens?",
+            "options": [
+              "They are deleted",
+              "They are converted to ATH monthly",
+              "They are used for gas fees",
+              "They are sold on exchanges"
+            ]
+          },
+          "10": {
+            "text": "Is mining battery-intensive on mobile?",
+            "options": [
+              "Yes, very much",
+              "No, it's cloud-based",
+              "Only if the app is open",
+              "Only on Android"
+            ]
+          }
+        }
+      },
+      "3": {
+        "title": "KYC & Security",
+        "description": "Ensuring compliance and protecting your assets",
+        "questions": {
+          "11": {
+            "text": "Why is KYC required for Mainnet?",
+            "options": [
+              "To collect user data for ads",
+              "To prevent sybil attacks and ensure compliance",
+              "To charge users fees",
+              "It is not actually required"
+            ]
+          },
+          "12": {
+            "text": "What are the stages of KYC in Athena?",
+            "options": [
+              "Stage 1 only",
+              "Stage 1 and 2",
+              "Stage 1, 2, and 3",
+              "Stage A and B"
+            ]
+          },
+          "13": {
+            "text": "What document is typically required for Stage 2?",
+            "options": [
+              "Library card",
+              "Government ID",
+              "Utility bill",
+              "Social media profile"
+            ]
+          },
+          "14": {
+            "text": "Can you trade tokens without KYC?",
+            "options": [
+              "Yes, fully",
+              "No, it's impossible",
+              "Limited functionality",
+              "Only on Tuesdays"
+            ]
+          },
+          "15": {
+            "text": "Is your data encrypted on Athena?",
+            "options": [
+              "Yes",
+              "No",
+              "Only for VIPs",
+              "Only on Mainnet"
+            ]
+          }
+        }
+      },
+      "4": {
+        "title": "Tokenomics & Governance",
+        "description": "Understanding the ATH supply and voting system",
+        "questions": {
+          "16": {
+            "text": "What is the total supply of ATH?",
+            "options": [
+              "100 Million",
+              "560 Million",
+              "1 Billion",
+              "Infinite"
+            ]
+          },
+          "17": {
+            "text": "What percentage of tokens are allocated to the community?",
+            "options": [
+              "10%",
+              "30%",
+              "50%",
+              "70%"
+            ]
+          },
+          "18": {
+            "text": "How can you participate in governance?",
+            "options": [
+              "By mining only",
+              "By staking ATH",
+              "By watching videos",
+              "By inviting friends"
+            ]
+          },
+          "19": {
+            "text": "What is the 'Burn' mechanism?",
+            "options": [
+              "Deleting inactive accounts",
+              "A portion of fees is permanently removed from supply",
+              "Selling tokens to users",
+              "Increasing the total supply"
+            ]
+          },
+          "20": {
+            "text": "What is the utility of the GLD token?",
+            "options": [
+              "Mining only",
+              "Governance and ecosystem rewards",
+              "Paying for gas fees",
+              "Trading on Binance"
+            ]
+          }
+        }
+      },
+      "5": {
+        "title": "Ecosystem & Partners",
+        "description": "Exploring the wider network and utility",
+        "questions": {
+          "21": {
+            "text": "What is the Athena Launchpad?",
+            "options": [
+              "A rocket launch site",
+              "A platform for new projects to raise capital",
+              "A place to buy ATH",
+              "A news website"
+            ]
+          },
+          "22": {
+            "text": "Can you use ATH in the NFT Market?",
+            "options": [
+              "Yes",
+              "No",
+              "Only for special NFTs",
+              "Only on OpenSea"
+            ]
+          },
+          "23": {
+            "text": "Who are the primary partners of Athena?",
+            "options": [
+              "Local banks",
+              "Major crypto exchanges and tech firms",
+              "Fast food chains",
+              "Clothing brands"
+            ]
+          },
+          "24": {
+            "text": "What is the Athena Academy?",
+            "options": [
+              "A physical school",
+              "An educational platform for users",
+              "A recruitment agency",
+              "A library"
+            ]
+          },
+          "25": {
+            "text": "How do you join the Athena P2P market?",
+            "options": [
+              "Just download the app",
+              "Complete KYC and link a wallet",
+              "Pay a subscription",
+              "Invite 10 friends"
+            ]
+          }
+        }
+      },
+      "6": {
+        "title": "Staking & Passive Income",
+        "description": "How to lock your ATH and earn high-yield rewards",
+        "questions": {
+          "26": {
+            "text": "What is staking in Athena?",
+            "options": [
+              "Selling your tokens",
+              "Locking tokens to support the network and earn interest",
+              "Sending tokens to friends",
+              "Deleting your account"
+            ]
+          },
+          "27": {
+            "text": "What is the typical range for Staking APY?",
+            "options": [
+              "1-2%",
+              "10-20%+",
+              "50-100%",
+              "Zero"
+            ]
+          },
+          "28": {
+            "text": "What is the minimum staking period?",
+            "options": [
+              "1 day",
+              "7 days",
+              "30 days",
+              "Depends on the pool selected"
+            ]
+          },
+          "29": {
+            "text": "What happens if you unstake early?",
+            "options": [
+              "You lose all tokens",
+              "You may pay a small penalty fee",
+              "Nothing happens",
+              "You win a bonus"
+            ]
+          },
+          "30": {
+            "text": "Which token can be staked to earn more ATH?",
+            "options": [
+              "Only BTC",
+              "Only DOGE",
+              "ATH tokens",
+              "Only ETH"
+            ]
+          }
+        }
+      },
+      "7": {
+        "title": "P2P Trading Safety",
+        "description": "Secure peer-to-peer exchanges without a middleman",
+        "questions": {
+          "31": {
+            "text": "What is P2P trading?",
+            "options": [
+              "Professional to Professional",
+              "Peer to Peer (Direct exchange between users)",
+              "Protocol to Protocol",
+              "Price to Price"
+            ]
+          },
+          "32": {
+            "text": "How does Athena protect P2P trades?",
+            "options": [
+              "Via phone calls",
+              "Using an Escrow system",
+              "By watching the trade in person",
+              "It doesn't protect them"
+            ]
+          },
+          "33": {
+            "text": "When should you release the crypto in a P2P trade?",
+            "options": [
+              "As soon as the buyer says they paid",
+              "After you receive and verify the payment in your bank/app",
+              "Before the trade starts",
+              "Never"
+            ]
+          },
+          "34": {
+            "text": "What should you do if a buyer asks to trade outside the app?",
+            "options": [
+              "Do it for a discount",
+              "Report them and stay within the Athena platform for safety",
+              "Say yes immediately",
+              "Ask for their phone number"
+            ]
+          },
+          "35": {
+            "text": "Is there a rating system for P2P traders?",
+            "options": [
+              "Yes, to show trust and successful history",
+              "No, it's anonymous",
+              "Only for VIPs",
+              "Only on Android"
+            ]
+          }
+        }
+      },
+      "8": {
+        "title": "Athena Gaming Ecosystem",
+        "description": "Play-to-Earn mechanics in the Athena metaverse",
+        "questions": {
+          "36": {
+            "text": "What is 'Play-to-Earn' (P2E)?",
+            "options": [
+              "Paying to play games",
+              "Earning real crypto rewards by playing games",
+              "Watching others play",
+              "Designing your own game"
+            ]
+          },
+          "37": {
+            "text": "Which tokens can be used for in-game purchases?",
+            "options": [
+              "V-Bucks only",
+              "ATH and GEM",
+              "Only USD",
+              "Only Credits"
+            ]
+          },
+          "38": {
+            "text": "Are in-game items stored as NFTs?",
+            "options": [
+              "Yes, for true ownership",
+              "No, they are centralized",
+              "Only for the top 10 players",
+              "Only on the website"
+            ]
+          },
+          "39": {
+            "text": "What is the Wheel of Fortune?",
+            "options": [
+              "A math game",
+              "A daily luck-based game to win ATH/GEM",
+              "A steering wheel for a car",
+              "A governance proposal"
+            ]
+          },
+          "40": {
+            "text": "Can you win real GLD from Athena Slots?",
+            "options": [
+              "No, it's just for fun",
+              "Yes, it is hooked to the ecosystem rewards",
+              "Only if you win 100 times",
+              "Only if you refer 5 people"
+            ]
+          }
+        }
+      },
+      "9": {
+        "title": "AI Trading Bot Mechanics",
+        "description": "Leverage artificial intelligence for smarter trades",
+        "questions": {
+          "41": {
+            "text": "What does the Athena AI Trading Bot do?",
+            "options": [
+              "It buys pizza for you",
+              "It analyzes market trends and executes automated trades",
+              "It mines Bitcoin on your phone",
+              "It deletes your bad trades"
+            ]
+          },
+          "42": {
+            "text": "Does the AI Bot guarantee 100% profit?",
+            "options": [
+              "Yes, always",
+              "No, trading always involves risk despite smart analysis",
+              "Only for the first week",
+              "Only on ETH"
+            ]
+          },
+          "43": {
+            "text": "Which data does the AI Bot use?",
+            "options": [
+              "Yesterday's newspaper",
+              "Real-time market data, volume, and sentiment",
+              "Your browser history",
+              "Random numbers"
+            ]
+          },
+          "44": {
+            "text": "Can you set your own 'Risk Level' on the bot?",
+            "options": [
+              "No, it's automatic",
+              "Yes, choose between Conservative, Balanced, or Aggressive",
+              "Only if you pay a fee",
+              "Only on weekends"
+            ]
+          },
+          "45": {
+            "text": "Is the AI Bot accessible to all KYC verified users?",
+            "options": [
+              "Yes",
+              "No, only for whales",
+              "Only for the dev team",
+              "Only for those with 1,000 referrals"
+            ]
+          }
+        }
+      },
+      "10": {
+        "title": "Future Roadmap & Mainnet",
+        "description": "The path to decentralization and ATH listing",
+        "questions": {
+          "46": {
+            "text": "When is the scheduled ATH Listing?",
+            "options": [
+              "It already happened",
+              "Check the official Roadmap in the app for current Q3/Q4 dates",
+              "Never",
+              "In 10 years"
+            ]
+          },
+          "47": {
+            "text": "What is the 'Mainnet Launch'?",
+            "options": [
+              "Launching a website",
+              "The release of the independent, live Athena blockchain",
+              "A new game launch",
+              "A marketing event"
+            ]
+          },
+          "48": {
+            "text": "What will happen to your Testnet tokens during Mainnet?",
+            "options": [
+              "They are deleted",
+              "They are migrated/converted based on eligibility",
+              "They become worth $1,000 each",
+              "Nothing, they stay as Testnet"
+            ]
+          },
+          "49": {
+            "text": "What is the Mainnet Checklist?",
+            "options": [
+              "A shopping list",
+              "A set of requirements (KYC, Academy, etc.) to prepare for migration",
+              "A list of developers",
+              "A list of games"
+            ]
+          },
+          "50": {
+            "text": "Does Athena plan to expand to other countries?",
+            "options": [
+              "No, it's local",
+              "Yes, the goal is global financial inclusion",
+              "Only in the US",
+              "Only in Europe"
+            ]
+          }
+        }
+      },
+      "11": {
+        "title": "P2P Trading Mastery",
+        "description": "How to buy and sell safely using local payment methods",
+        "questions": {
+          "51": {
+            "text": "What is the main benefit of Athena P2P?",
+            "options": [
+              "Directly exchange crypto for local currency",
+              "It's a way to play games",
+              "A storage for photos",
+              "A mining tool"
+            ]
+          },
+          "52": {
+            "text": "What is the purpose of the 'Merchant' role?",
+            "options": [
+              "To delete accounts",
+              "To provide liquidity and build trust",
+              "To change the app theme",
+              "To watch ads"
+            ]
+          },
+          "53": {
+            "text": "How do you choose a safe P2P seller?",
+            "options": [
+              "By their username",
+              "Look for high completion rates and positive feedback",
+              "Random choice",
+              "The one with the lowest balance"
+            ]
+          },
+          "54": {
+            "text": "Is it safe to trade before the crypto is in escrow?",
+            "options": [
+              "Yes, always",
+              "No, the platform ensures crypto is held until payment is confirmed",
+              "Only with friends",
+              "Only on Android"
+            ]
+          },
+          "55": {
+            "text": "What should you include in the payment description?",
+            "options": [
+              "A long story",
+              "Only what the seller specifies, usually a reference code",
+              "Your password",
+              "Nothing"
+            ]
+          }
+        }
+      },
+      "12": {
+        "title": "Advanced KYC Verification",
+        "description": "Navigating Stage 2 and biometric identity security",
+        "questions": {
+          "56": {
+            "text": "What distinguishes KYC Stage 2 from Stage 1?",
+            "options": [
+              "Stage 2 requires document and biometric verification",
+              "Stage 1 is harder",
+              "There is no difference",
+              "Stage 2 is for robots"
+            ]
+          },
+          "57": {
+            "text": "Why is Stage 2 critical?",
+            "options": [
+              "For changing your profile picture",
+              "It is required for Mainnet withdrawal eligibility",
+              "For playing games",
+              "For mining faster"
+            ]
+          },
+          "58": {
+            "text": "What documents are generally accepted for Stage 2?",
+            "options": [
+              "Library card",
+              "Passport, National ID, or Driving License",
+              "School ID",
+              "Rent receipt"
+            ]
+          },
+          "59": {
+            "text": "How long does Stage 2 verification usually take?",
+            "options": [
+              "1 second",
+              "Usually 24-48 hours depending on volume",
+              "1 month",
+              "1 year"
+            ]
+          },
+          "60": {
+            "text": "What should you do if your KYC is rejected?",
+            "options": [
+              "Delete the app",
+              "Re-apply with clearer photos or contact support",
+              "Give up",
+              "Create a new account"
+            ]
+          }
+        }
+      },
+      "13": {
+        "title": "Maximizing Mining Speed",
+        "description": "Techniques to scale your daily GEM/ATH production",
+        "questions": {
+          "61": {
+            "text": "What is the standard mining session duration?",
+            "options": [
+              "1 hour",
+              "12 hours",
+              "24 hours",
+              "48 hours"
+            ]
+          },
+          "62": {
+            "text": "How can you increase your GEM production effectively?",
+            "options": [
+              "By closing the app",
+              "By building a team and completing daily tasks",
+              "By doing nothing",
+              "By changing your email"
+            ]
+          },
+          "63": {
+            "text": "Does the Athena Premium Package affect mining?",
+            "options": [
+              "No",
+              "Yes, it provides a permanent speed multiplier",
+              "Only for 1 day",
+              "It slows it down"
+            ]
+          },
+          "64": {
+            "text": "What is the 'Boost Index'?",
+            "options": [
+              "A weather report",
+              "A score calculating your total contribution to network speed",
+              "A game level",
+              "Your battery percentage"
+            ]
+          },
+          "65": {
+            "text": "Can you lose your mining 'streak' bonus?",
+            "options": [
+              "No",
+              "Yes, if you don't claim within the specified grace period",
+              "Only on iOS",
+              "Only if you logout"
+            ]
+          }
+        }
+      },
+      "14": {
+        "title": "Secure Wallet Configuration",
+        "description": "Setting up your non-custodial Athena wallet",
+        "questions": {
+          "66": {
+            "text": "What is the Athena Wallet?",
+            "options": [
+              "A physical leather wallet",
+              "A secure non-custodial digital wallet for ATH and GEM",
+              "A bank account",
+              "A marketplace"
+            ]
+          },
+          "67": {
+            "text": "What is the 'Secret Recovery Phrase'?",
+            "options": [
+              "Your email address",
+              "A set of 12-24 words used to recover your wallet assets",
+              "Your phone number",
+              "The app name"
+            ]
+          },
+          "68": {
+            "text": "Who should you share your secret phrase with?",
+            "options": [
+              "Athena Support",
+              "Your best friend",
+              "Absolutely no one",
+              "The police"
+            ]
+          },
+          "69": {
+            "text": "Can the Athena app recover your phrase if lost?",
+            "options": [
+              "Yes, through email",
+              "No, for security, only you hold the keys",
+              "Only if you pay",
+              "Only for admins"
+            ]
+          },
+          "70": {
+            "text": "What is the 'Receive' address used for?",
+            "options": [
+              "Sending crypto",
+              "Receiving tokens from other users or exchanges",
+              "Logging in",
+              "Buying NFTs"
+            ]
+          }
+        }
+      },
+      "15": {
+        "title": "Mainnet Readiness & Migration",
+        "description": "The final steps to bridge your assets to the live chain",
+        "questions": {
+          "71": {
+            "text": "What is the first step of the migration process?",
+            "options": [
+              "Ensuring all Mainnet Checklist items are green/verified",
+              "Buying a new phone",
+              "Deleting the app",
+              "Sending 1,000 referrals"
+            ]
+          },
+          "72": {
+            "text": "What happens to your mining status after Mainnet?",
+            "options": [
+              "It stops forever",
+              "You continue mining on the live, independent blockchain",
+              "It becomes harder",
+              "It's replaced by a quiz"
+            ]
+          },
+          "73": {
+            "text": "Are there any fees for the migration?",
+            "options": [
+              "No, it's free",
+              "Small network gas fees paid in native crypto",
+              "A $50 flat fee",
+              "It costs half your tokens"
+            ]
+          },
+          "74": {
+            "text": "Can you migrate multiple accounts per person?",
+            "options": [
+              "Yes",
+              "No, KYC limits only one verified account per person",
+              "Up to 5",
+              "Only if you are a Premium user"
+            ]
+          },
+          "75": {
+            "text": "What is the primary benefit of Mainnet ATH?",
+            "options": [
+              "It's a different color",
+              "Real market value and the ability to trade on exchanges",
+              "Better graphics",
+              "It lasts longer"
+            ]
+          }
+        }
+      },
+      "16": {
+        "title": "Decentralized Node Hosting",
+        "description": "Supporting the network infrastructure for rewards",
+        "questions": {
+          "76": {
+            "text": "What is an Athena Node?",
+            "options": [
+              "A physical computer that processes network transactions",
+              "A type of crypto token",
+              "A mobile phone battery",
+              "A social media follower"
+            ]
+          },
+          "77": {
+            "text": "What is the benefit of running a node?",
+            "options": [
+              "It makes your phone faster",
+              "You earn a share of network fees and block rewards",
+              "It gives you free premium",
+              "Nothing, it's voluntary"
+            ]
+          },
+          "78": {
+            "text": "Do you need 24/7 uptime for a node?",
+            "options": [
+              "No, just an hour a day",
+              "Yes, high availability ensures network stability",
+              "Only on weekends",
+              "Only when you are awake"
+            ]
+          },
+          "79": {
+            "text": "What is 'Slashing'?",
+            "options": [
+              "A discount on tokens",
+              "A penalty for nodes that act maliciously or go offline",
+              "Increasing user balance",
+              "A marketing strategy"
+            ]
+          },
+          "80": {
+            "text": "Can a community pool run a node?",
+            "options": [
+              "Yes, allowing many users to share one node's rewards",
+              "No, only individuals",
+              "Only for admins",
+              "Only for the government"
+            ]
+          }
+        }
+      },
+      "17": {
+        "title": "Cross-Chain Bridges",
+        "description": "Moving your assets between Athena and other chains",
+        "questions": {
+          "81": {
+            "text": "What is a 'Bridge' in crypto?",
+            "options": [
+              "A physical bridge",
+              "A protocol that transfers assets between different blockchains",
+              "A way to hack accounts",
+              "A user chat room"
+            ]
+          },
+          "82": {
+            "text": "Which chains are compatible with Athena Bridge?",
+            "options": [
+              "None",
+              "Ethereum, BNB Chain, and others",
+              "Only internal chains",
+              "Only legacy systems"
+            ]
+          },
+          "83": {
+            "text": "Why would you move assets to Athena?",
+            "options": [
+              "To pay more fees",
+              "To access Athena's high speed and low-cost ecosystem",
+              "To lose tokens",
+              "To change your username"
+            ]
+          },
+          "84": {
+            "text": "Is bridging instant?",
+            "options": [
+              "Yes, always",
+              "It depends on the confirmation speed of the source chain",
+              "It takes 1 year",
+              "Only for premium users"
+            ]
+          },
+          "85": {
+            "text": "What is 'Wrapped ATH'?",
+            "options": [
+              "ATH in a gift box",
+              "An ATH-backed token on another blockchain (like ERC-20)",
+              "A fake token",
+              "A locked token"
+            ]
+          }
+        }
+      },
+      "18": {
+        "title": "Community Staking Pools",
+        "description": "Collaborative yield farming for higher efficiency",
+        "questions": {
+          "86": {
+            "text": "What is a Staking Pool?",
+            "options": [
+              "A swimming pool for crypto",
+              "A group of users combining tokens to increase rewards",
+              "A place to buy GEM",
+              "A mining rig"
+            ]
+          },
+          "87": {
+            "text": "Who manages a Staking Pool?",
+            "options": [
+              "A Pool Operator",
+              "The user with the least tokens",
+              "A random robot",
+              "No one"
+            ]
+          },
+          "88": {
+            "text": "What is the advantage of a pool for 'small' users?",
+            "options": [
+              "They get less rewards",
+              "They can earn staking yields without meeting high minimums",
+              "They get free gifts",
+              "There is no advantage"
+            ]
+          },
+          "89": {
+            "text": "Are rewards distributed automatically?",
+            "options": [
+              "No, you must call support",
+              "Yes, smart contracts handle distribution based on share",
+              "Only once a year",
+              "Only if you win a contest"
+            ]
+          },
+          "90": {
+            "text": "Can you leave a pool anytime?",
+            "options": [
+              "Yes, though some have a short unbonding period",
+              "No, you are locked forever",
+              "Only if the admin says yes",
+              "Only if you pay $100"
+            ]
+          }
+        }
+      },
+      "19": {
+        "title": "Athena DEX & Liquidity",
+        "description": "Swapping tokens and providing liquidity on-chain",
+        "questions": {
+          "91": {
+            "text": "What is a DEX?",
+            "options": [
+              "A Decentralized Exchange",
+              "A Digital Expert",
+              "A data storage unit",
+              "A centralized bank"
+            ]
+          },
+          "92": {
+            "text": "What is an 'Automated Market Maker' (AMM)?",
+            "options": [
+              "A person who trades for you",
+              "An algorithm that provides instant liquidity for swaps",
+              "A sales robot",
+              "A mining machine"
+            ]
+          },
+          "93": {
+            "text": "What do you earn for providing liquidity?",
+            "options": [
+              "Nothing",
+              "A portion of every trade's swap fee",
+              "Free ads",
+              "Random NFTs"
+            ]
+          },
+          "94": {
+            "text": "What is 'Impermanent Loss'?",
+            "options": [
+              "Losing your phone",
+              "A potential loss relative to holding when prices diverge",
+              "Fixed monthly fees",
+              "Losing your password"
+            ]
+          },
+          "95": {
+            "text": "Is the Athena DEX non-custodial?",
+            "options": [
+              "Yes, you keep control of your keys",
+              "No, Athena holds your tokens",
+              "Only on Mainnet",
+              "Only during the day"
+            ]
+          }
+        }
+      },
+      "20": {
+        "title": "Becoming an Athena Pioneer",
+        "description": "Mainnet certification and the future of Athena",
+        "questions": {
+          "96": {
+            "text": "What does completing the Academy signify?",
+            "options": [
+              "You are a master of Athena knowledge and eligible for Mainnet benefits",
+              "You are a new user",
+              "You finished a game",
+              "You are an admin"
+            ]
+          },
+          "97": {
+            "text": "What is the role of an 'Athena Pioneer'?",
+            "options": [
+              "To help build, secure, and evangelize the network",
+              "To watch ads only",
+              "To design graphics",
+              "To just wait for the price increase"
+            ]
+          },
+          "98": {
+            "text": "Does the Academy end here?",
+            "options": [
+              "Yes, forever",
+              "No, new modules will be added as the ecosystem evolves",
+              "It resets every month",
+              "Only for testnet"
+            ]
+          },
+          "99": {
+            "text": "How can you help the community?",
+            "options": [
+              "By being rude",
+              "By mentoring new users and sharing accurate knowledge",
+              "By keeping secrets",
+              "By doing nothing"
+            ]
+          },
+          "100": {
+            "text": "Are you ready for the Athena Mainnet?",
+            "options": [
+              "Yes!",
+              "No",
+              "Maybe",
+              "I'm not sure"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "penalty": {
+    "warning": "Penalty Warning",
+    "mainMessage": "Your balance has been reset to zero due to suspicious synchronization activity. Further violations will result in a permanent ban.",
+    "offerTitle": "There are currently many requests, and to give users another chance, we have decided the following:",
+    "offerDesc": "If you want an immediate solution, you can forfeit your recent progress in AthenaChain by following these steps:",
+    "step1": "1- From the settings section: Delete your AthenaChain account",
+    "step2": "2- Create a new account",
+    "step3": "3- Go to the wallet section and sync your old GLD Miner account",
+    "step4": "4- Re-sync your KYC, lock, duration, and other settings",
+    "appeal": "Appeal"
+  },
+  "loyalty": {
+    "title": "Loyalty Reward",
+    "description": "Thank you for being part of the Athena ecosystem. To celebrate our community, we have a special gift for you!"
+  },
+  "auth": {
+    "tagline": "آینده طلای دیجیتال · توزیع امتیاز Q4 2026",
+    "welcomeBack": "خوش آمدید",
+    "createAccount": "ایجاد حساب",
+    "resetPassword": "بازیابی رمز عبور",
+    "newPassword": "رمز عبور جدید",
+    "emailAddress": "آدرس ایمیل",
+    "password": "رمز عبور",
+    "referralOptional": "کد معرف (اختیاری)",
+    "forgotPassword": "رمز عبور را فراموش کرده‌اید؟",
+    "signIn": "ورود",
+    "createAccountBtn": "ایجاد حساب",
+    "sendResetLink": "ارسال لینک بازیابی",
+    "updatePassword": "به‌روزرسانی رمز",
+    "or": "یا",
+    "continueGoogle": "ادامه با Google",
+    "noAccount": "حساب ندارید؟",
+    "hasAccount": "قبلاً حساب داشته‌اید؟",
+    "signUp": "ثبت‌نام",
+    "login": "ورود",
+    "backToLogin": "بازگشت به ورود"
+  },
+  "ad": {
+    "dailySponsor": "شریک ویژه",
+    "closeAd": "بستن تبلیغ",
+    "tapToExplore": "برای ادامه روی تصویر ضربه بزنید"
+  },
+  "market": {
+    "globalMarket": "بازار جهانی",
+    "searchCoins": "جستجوی ارز...",
+    "trade": "معامله"
+  }
+}

@@ -6,7 +6,7 @@ RETURNS json AS $$
 DECLARE
     v_last_play TIMESTAMP WITH TIME ZONE;
     v_cooldown_hours INT := 3;
-    v_reward NUMERIC := 0.05; -- Fixed reward for Mahjong
+    v_reward BIGINT := 50; -- Fixed points reward for Mahjong
 BEGIN
     -- Check if user exists and get last play time
     SELECT last_mahjong_game_at INTO v_last_play FROM profiles WHERE id = p_user_id;
@@ -27,16 +27,16 @@ BEGIN
     -- Update last play time
     UPDATE profiles SET last_mahjong_game_at = NOW() WHERE id = p_user_id;
 
-    -- Award GLD to balances (Using coin_symbol and amount as per v2 pattern)
-    INSERT INTO user_balances (user_id, coin_symbol, amount)
-    VALUES (p_user_id, 'GLD', v_reward)
-    ON CONFLICT (user_id, coin_symbol)
-    DO UPDATE SET amount = COALESCE(user_balances.amount, 0) + v_reward;
+    -- Award Points to user_points
+    INSERT INTO public.user_points (user_id, points, updated_at)
+    VALUES (p_user_id, v_reward, NOW())
+    ON CONFLICT (user_id)
+    DO UPDATE SET points = COALESCE(public.user_points.points, 0) + v_reward, updated_at = NOW();
 
     -- Log transaction
     BEGIN
         INSERT INTO transactions (user_id, type, amount, asset_symbol, description)
-        VALUES (p_user_id, 'reward', v_reward, 'GLD', 'Mahjong Victory Reward');
+        VALUES (p_user_id, 'reward', v_reward, 'POINTS', 'Mahjong Victory Reward');
     EXCEPTION WHEN OTHERS THEN
         -- Handle potential failures if tables vary
     END;

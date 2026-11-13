@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, ReactNode } from 'react';
+import React, { useState, useEffect, useRef, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   LayoutDashboard, 
@@ -55,10 +55,13 @@ import {
   Heart,
   Moon,
   Mountain,
-  Megaphone
+  Megaphone,
+  Clock,
+  Sparkles
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { supabase } from './lib/supabase';
+import { fetchUserPoints, collectHourlyPoints, addUserPoints } from './lib/points';
 import { User } from '@supabase/supabase-js';
 import { legacyAuth, legacyDb } from './lib/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
@@ -67,6 +70,13 @@ import SpinWheel from './components/SpinWheel';
 import SlotsGame from './components/SlotsGame';
 import SnakeGame from './components/SnakeGame';
 import ScratchGame from './components/ScratchGame';
+import heroVaultImg from './assets/images/athena_hero_vault_1794543262417.jpg';
+import goldEmblemImg from './assets/images/athena_gold_emblem_1794543263285.jpg';
+import restrictedCoreImg from './assets/images/athena_restricted_core_1794543263573.jpg';
+
+const APP_LOGO_URL = 'https://ik.imagekit.io/7e0zp2ext/GLD.png?updatedAt=1772483693392';
+const DAILY_INTERSTITIAL_IMAGE_URL = 'https://ik.imagekit.io/apttoornb3/1.png';
+const DAILY_INTERSTITIAL_LINK_URL = 'https://t.me/Millioonaire_bot';
 
 // --- Version Control (Force Reload) ---
 const APP_VERSION = '2026051206'; // Increment version to force cache bypass
@@ -125,12 +135,15 @@ const CoinIcon = ({ image, symbol, className = "w-10 h-10" }: { image?: string; 
   
   if (isGld) {
     return (
-      <div className={`${className} rounded-full overflow-hidden bg-gold-gradient flex items-center justify-center border border-white/20 shadow-lg shadow-gold/20 flex-shrink-0`}>
+      <div className={`${className} rounded-full overflow-hidden bg-gold-gradient flex items-center justify-center border border-gold/40 shadow-lg shadow-gold/20 flex-shrink-0`}>
         <img 
-          src="https://ik.imagekit.io/7e0zp2ext/GLD.png?updatedAt=1772483693392" 
+          src={APP_LOGO_URL} 
           alt="GLD" 
           className="w-full h-full object-cover"
           referrerPolicy="no-referrer"
+          onError={(e) => {
+            (e.target as HTMLImageElement).src = goldEmblemImg;
+          }}
         />
       </div>
     );
@@ -201,6 +214,7 @@ const Icon = ({ name, className }: { name: string; className?: string }) => {
     'youtube': Youtube,
     'twitter': Twitter,
     'video': Video,
+    'play-circle': PlayCircle,
     'gem': Gem,
     'flame': Flame,
     'star': Star,
@@ -268,86 +282,14 @@ const MARKET_DATA = [
 
 const TASKS = [
   { 
-    id: 9, 
-    title: 'Join our partner Studio AI', 
-    reward: 1, 
-    icon: <Icon name="zap" className="w-5 h-5" />, 
-    link: 'https://studio.creativefabrica.com/invite/6xo5fnLiXD',
-    frequency: 'One time',
-    isRed: true
-  },
-  { 
     id: 8, 
     title: 'Watch Ad (Renewable every 1 hour)', 
-    reward: 0.005, 
+    reward: 10, 
     icon: <Icon name="play-circle" className="w-5 h-5" />, 
     link: 'https://www.profitablecpmratenetwork.com/iefjy68tq?key=8a88eabcfabfca1a7fadd4a9fb46a455',
     frequency: 'Every 1 hour',
     isHourly: true,
     isRed: true
-  },
-  { 
-    id: 1, 
-    title: 'Repost last X post', 
-    reward: 0.005, 
-    icon: <Icon name="twitter" className="w-5 h-5" />, 
-    link: 'https://x.com/DigitalGold2025',
-    frequency: 'Daily',
-    isDaily: true
-  },
-  { 
-    id: 2, 
-    title: 'Repost last Instagram post', 
-    reward: 0.005, 
-    icon: <Icon name="instagram" className="w-5 h-5" />, 
-    link: 'https://instagram.com/digitalgold11',
-    frequency: 'Daily',
-    isDaily: true
-  },
-  { 
-    id: 3, 
-    title: 'React on last Telegram post', 
-    reward: 0.005, 
-    icon: <Icon name="send" className="w-5 h-5" />, 
-    link: 'https://t.me/digitalgold2025',
-    frequency: 'Daily',
-    isDaily: true
-  },
-  { 
-    id: 4, 
-    title: 'Check for news in Youtube', 
-    reward: 0.005, 
-    icon: <Icon name="youtube" className="w-5 h-5" />, 
-    link: 'https://www.youtube.com/@DigitalGold25',
-    frequency: 'Daily',
-    isDaily: true
-  },
-  { 
-    id: 5, 
-    title: 'Watch TikTok Video', 
-    reward: 0.05, 
-    icon: <Icon name="video" className="w-5 h-5" />, 
-    link: 'https://vt.tiktok.com/ZS9er85gm/',
-    frequency: 'Every 5 days',
-    requiredCode: 'golden dream'
-  },
-  { 
-    id: 6, 
-    title: 'Watch YouTube Short', 
-    reward: 0.05, 
-    icon: <Icon name="youtube" className="w-5 h-5" />, 
-    link: 'https://youtube.com/shorts/Vl9HvxA7QlE?si=BVbNkmid43ShhqbN',
-    frequency: 'Every 5 days',
-    requiredCode: 'enter the system'
-  },
-  { 
-    id: 7, 
-    title: 'Watch Instagram Reel', 
-    reward: 0.05, 
-    icon: <Icon name="instagram" className="w-5 h-5" />, 
-    link: 'https://www.instagram.com/reel/DXY-BF_jWrD/?igsh=MXhqZGZydHB4aGsxYw==',
-    frequency: 'Every 5 days',
-    requiredCode: 'feel the sun'
   },
 ];
 
@@ -366,6 +308,7 @@ const Skeleton = ({ className }: { className?: string }) => (
 );
 
 const MarketView = ({ onClose }: { onClose: () => void }) => {
+  const { t } = useTranslation();
   const [marketData, setMarketData] = useState<MarketCoin[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -399,8 +342,8 @@ const MarketView = ({ onClose }: { onClose: () => void }) => {
       className="fixed inset-0 z-[100] bg-[#0b0e14] flex flex-col"
     >
       <header className="px-5 pt-8 pb-4 flex items-center justify-between border-b border-white/5">
-        <h2 className="text-xl font-bold text-gold-gradient">Global Market</h2>
-        <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-full transition-colors">
+        <h2 className="text-xl font-bold text-gold-gradient">{t('market.globalMarket')}</h2>
+        <button onClick={onClose} aria-label="Close" className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-white/5 rounded-full transition-colors cursor-pointer">
           <Icon name="x" className="w-6 h-6 text-gray-400" />
         </button>
       </header>
@@ -410,7 +353,7 @@ const MarketView = ({ onClose }: { onClose: () => void }) => {
           <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
           <input 
             type="text" 
-            placeholder="Search coins..." 
+            placeholder={t('market.searchCoins')} 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:border-gold/50 transition-colors"
@@ -465,11 +408,10 @@ const MarketView = ({ onClose }: { onClose: () => void }) => {
                   <button 
                     onClick={(e) => {
                       e.stopPropagation();
-                      alert('Athena DEX: Coming Soon');
                     }}
                     className="bg-gold/10 text-gold hover:bg-gold hover:text-black px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all border border-gold/20"
                   >
-                    Trade
+                    {t('market.trade')}
                   </button>
                 </div>
               </div>
@@ -491,7 +433,14 @@ const Dashboard = ({
   miningMessage,
   onProfileClick,
   activeReferralsCount,
-  profile
+  profile,
+  userPoints,
+  gldBalance,
+  lastPointsCollectedAt,
+  onCollectPoints,
+  isWaitingForPointsAd,
+  isCollectingPoints,
+  pointsMessage
 }: { 
   onViewAll: () => void, 
   onClaim: (amount: number) => void,
@@ -502,13 +451,42 @@ const Dashboard = ({
   miningMessage: { type: 'success' | 'error', text: string } | null,
   onProfileClick: () => void,
   activeReferralsCount: number,
-  profile: any
+  profile: any,
+  userPoints: number,
+  gldBalance: number,
+  lastPointsCollectedAt: string | null,
+  onCollectPoints: () => void,
+  isWaitingForPointsAd: boolean,
+  isCollectingPoints: boolean,
+  pointsMessage: { type: 'success' | 'error', text: string } | null
 }) => {
   const { t } = useTranslation();
   const [minedAmount, setMinedAmount] = useState(0);
   const [marketData, setMarketData] = useState<MarketCoin[]>([]);
   const [loading, setLoading] = useState(true);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
+  const [pointsCooldownSeconds, setPointsCooldownSeconds] = useState<number>(0);
+
+  useEffect(() => {
+    if (!lastPointsCollectedAt) {
+      setPointsCooldownSeconds(0);
+      return;
+    }
+    const updateCooldown = () => {
+      const lastMs = new Date(lastPointsCollectedAt).getTime();
+      const diff = Math.ceil((lastMs + 3600 * 1000 - Date.now()) / 1000);
+      setPointsCooldownSeconds(diff > 0 ? diff : 0);
+    };
+    updateCooldown();
+    const timer = setInterval(updateCooldown, 1000);
+    return () => clearInterval(timer);
+  }, [lastPointsCollectedAt]);
+
+  const formatPointsCooldown = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  };
 
   const BASE_MINING_RATE = 0.01 / 3600;
   const referralBonusMultiplier = 1 + (activeReferralsCount * 0.05);
@@ -634,246 +612,425 @@ const Dashboard = ({
   const isFinished = lastMiningTime !== null && timeLeft === 0;
 
   return (
-    <div className="flex flex-col gap-6 pb-24">
-      <header className="flex flex-col gap-1">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div 
-              onClick={onProfileClick}
-              className="w-10 h-10 rounded-full bg-gold/10 border border-gold/20 flex items-center justify-center overflow-hidden cursor-pointer hover:bg-gold/20 transition-all shadow-lg shadow-gold/5"
-            >
-              <Icon name="users" className="w-5 h-5 text-gold" />
-            </div>
-            <div className="flex flex-col">
-              <h1 className="text-xl font-bold text-gold-gradient">{t('common.athenaChain')}</h1>
-              <p className="text-gray-400 text-[10px] uppercase tracking-widest">{t('dashboard.pioneerNode') || 'Pioneer Node'}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 bg-gold/10 px-3 py-1 rounded-full border border-gold/20">
-            <div className="w-2 h-2 bg-gold rounded-full animate-pulse" />
-            <span className="text-[10px] font-bold text-gold uppercase">Live</span>
+    <div className="flex flex-col gap-6 pb-28">
+      <header className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <button
+            type="button"
+            onClick={onProfileClick}
+            aria-label={t('common.profile')}
+            className="w-11 h-11 rounded-2xl bg-gold/10 border border-gold/30 flex items-center justify-center overflow-hidden cursor-pointer hover:border-gold/60 transition-all shadow-lg shadow-gold/10 shrink-0"
+          >
+            <img
+              src={APP_LOGO_URL}
+              alt={t('common.athenaChain')}
+              className="w-full h-full object-cover"
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = goldEmblemImg;
+              }}
+            />
+          </button>
+          <div className="flex flex-col">
+            <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-gold-gradient">
+              {t('common.athenaChain')}
+            </h1>
+            <p className="text-gray-400 text-[11px] uppercase tracking-[0.18em]">
+              {t('dashboard.pioneerNode')} · {t('dashboard.q4Pool')}
+            </p>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={onProfileClick}
+          className="min-h-[44px] px-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-gray-200 flex items-center gap-2 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+        >
+          <UserIcon className="w-4 h-4 text-gold" />
+          <span className="hidden sm:inline">{t('common.accountBtn')}</span>
+        </button>
       </header>
 
       {deferredPrompt && (
         <motion.div 
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-gold/10 border border-gold/20 rounded-2xl p-4 flex items-center justify-between gap-4"
+          className="obsidian-surface border border-gold/30 rounded-2xl p-4 flex items-center justify-between gap-4"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gold/20 flex items-center justify-center text-gold">
-              <Icon name="rocket" className="w-6 h-6" />
+            <div className="w-11 h-11 rounded-xl bg-gold/15 border border-gold/25 flex items-center justify-center text-gold shrink-0">
+              <Icon name="rocket" className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-white">{t('dashboard.installApp') || 'Install Athena App'}</p>
-              <p className="text-[10px] text-gray-400">{t('dashboard.installDesc') || 'Add to home screen for quick access'}</p>
+              <p className="text-sm font-bold text-white">{t('dashboard.installApp')}</p>
+              <p className="text-xs text-gray-400">{t('dashboard.installDesc')}</p>
             </div>
           </div>
           <button 
             onClick={onInstall}
-            className="bg-gold text-black font-bold text-xs px-4 py-2 rounded-lg hover:brightness-110 active:scale-95 transition-all"
+            className="min-h-[44px] bg-gold-gradient text-black font-bold text-xs px-5 rounded-xl hover:brightness-110 active:scale-95 transition-all cursor-pointer shrink-0 whitespace-nowrap"
           >
-            {t('dashboard.install') || 'Install'}
+            {t('dashboard.install')}
           </button>
         </motion.div>
       )}
 
-      {/* Financial Partners Section */}
-      <motion.div 
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="glass rounded-3xl p-5 border-white/5 bg-white/[0.02] flex flex-col gap-4 relative overflow-hidden shadow-2xl"
-      >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gold/10 flex items-center justify-center text-gold shadow-[0_0_15px_rgba(218,165,32,0.1)]">
-              <Icon name="gem" className="w-4 h-4 text-gold" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider">{t('dashboard.financialPartners') || 'Financial Partners'}</h3>
-              <p className="text-[9px] text-gold/60 font-medium uppercase tracking-widest leading-none mt-0.5">Top Backers</p>
-            </div>
-          </div>
-          <span className="text-[9px] text-emerald-400 font-bold uppercase tracking-widest bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20 shadow-sm animate-pulse">
-            SECURE
-          </span>
-        </div>
-        
-        <div className="relative overflow-hidden bg-black/30 rounded-2xl border border-white/5 h-20 w-full flex flex-col justify-center shadow-inner">
-          {/* Background reveal element */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#07090d] select-none pointer-events-none">
-            <span className="text-[10px] text-gold/35 font-bold tracking-widest uppercase flex items-center gap-1.5 animate-pulse">
-              <Icon name="shield-check" className="w-3.5 h-3.5 text-gold/50" /> {t('dashboard.verifiedBackers') || 'Verified Backers'}
-            </span>
-            <span className="text-[8px] text-gray-600 font-medium tracking-wider mt-0.5">{t('dashboard.ecosystemSecure') || 'Athena Chain Ecosystem Co-signers'}</span>
-          </div>
-
-          {/* Single horizontal integrated strip representing the partner logos, styled and aligned as one cohesive image */}
-          <motion.div 
-            drag="y"
-            dragConstraints={{ top: 0, bottom: 45 }}
-            dragElastic={0.4}
-            whileDrag={{ cursor: 'grabbing', filter: 'brightness(1.15)' }}
-            className="absolute inset-x-0 top-0 bottom-0 bg-gradient-to-r from-gray-950 via-[#111622] to-gray-950 px-2.5 flex items-center justify-between border-b-2 border-gold/45 shadow-2xl z-10 select-none cursor-grab active:cursor-grabbing divide-x divide-white/5"
-            title="Drag down to inspect"
-          >
-            {[
-              { src: '/1.jfif', alt: 'Partner 1' },
-              { src: '/2.png', alt: 'Partner 2' },
-              { src: '/3.jfif', alt: 'Partner 3' },
-              { src: '/4.jfif', alt: 'Partner 4' }
-            ].map((partner, idx) => (
-              <div 
-                key={idx} 
-                className="flex-1 h-full flex items-center justify-center p-2.5 bg-black/[0.15] hover:bg-white/[0.01] transition-all"
-              >
-                <img 
-                  src={partner.src} 
-                  alt={partner.alt}
-                  className="max-h-full max-w-full object-contain filter brightness-95 contrast-105 active:scale-98 transition-all duration-300"
-                  referrerPolicy="no-referrer"
-                />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Primary Column: Points & GLD Hero, Mining & Points Arena, Statistics Table */}
+        <div className="lg:col-span-7 flex flex-col gap-6">
+          {/* Current Points & GLD Balance Hero */}
+          <div className="relative rounded-3xl overflow-hidden border border-gold/30 shadow-2xl">
+            <img
+              src={heroVaultImg}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover object-center scale-105 opacity-70"
+              referrerPolicy="no-referrer"
+            />
+            <div className="absolute inset-0 bg-gradient-to-br from-[#07090E]/95 via-[#07090E]/82 to-[#07090E]/70" />
+            <div className="relative z-10 p-6 sm:p-7 flex flex-col gap-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl overflow-hidden border border-gold/40 shadow-lg shadow-gold/20 shrink-0 bg-[#0D1119]">
+                    <img
+                      src={APP_LOGO_URL}
+                      alt={t('common.athenaChain')}
+                      className="w-full h-full object-cover"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = goldEmblemImg;
+                      }}
+                    />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[11px] text-gray-300 uppercase font-semibold tracking-[0.16em]">
+                      {t('dashboard.currentPointsBalance')}
+                    </span>
+                    <div className="font-mono tabular-nums text-3xl sm:text-4xl font-bold text-gold-gradient leading-tight mt-0.5 flex items-baseline gap-2" dir="ltr">
+                      <span>{userPoints.toLocaleString()}</span>
+                      <span className="text-base font-semibold text-gold">{t('dashboard.pointsUnit')}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="sm:text-right border-t sm:border-t-0 sm:border-s border-white/10 pt-3 sm:pt-0 sm:ps-5">
+                  <span className="block text-[10px] text-gray-400 uppercase font-semibold tracking-[0.14em]">
+                    {t('dashboard.gldBalance')}
+                  </span>
+                  <div className="text-xl sm:text-2xl font-mono tabular-nums font-bold text-white mt-0.5 flex items-baseline sm:justify-end gap-1.5" dir="ltr">
+                    <span>{gldBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}</span>
+                    <span className="text-xs font-bold text-gold">GLD</span>
+                  </div>
+                </div>
               </div>
-            ))}
-          </motion.div>
-        </div>
-      </motion.div>
 
-      {/* Mining Section */}
-      <div className="glass rounded-3xl p-8 flex flex-col items-center justify-center gap-6 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-1 bg-gold/20">
-          <motion.div 
-            className="h-full bg-gold-gradient"
-            initial={{ width: 0 }}
-            animate={{ width: isMining ? '100%' : isFinished ? '100%' : '0%' }}
-            transition={{ duration: 2, repeat: isMining ? Infinity : 0, ease: "linear" }}
-          />
-        </div>
-        
-        <div className="text-center">
-          <p className="text-gray-400 text-xs uppercase tracking-widest mb-1">
-            {isFinished ? (t('dashboard.sessionComplete') || 'Session Complete') : (t('dashboard.currentSession') || 'Current Session Earnings')}
-          </p>
-          <h2 className="text-4xl font-mono font-bold text-gold">{minedAmount.toFixed(6)} GLD</h2>
-          {isMining && timeLeft !== null && (
-            <p className="text-gray-500 text-[10px] mt-1 font-mono uppercase tracking-tighter">
-              {t('dashboard.timeRemaining') || 'Time Remaining'}: {formatTime(timeLeft)}
+              <div className="pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-gray-400 uppercase font-semibold tracking-[0.14em] text-[10px]">
+                  {t('dashboard.q4Allocation')}
+                </span>
+                <span className="font-mono tabular-nums font-bold text-gold" dir="ltr">
+                  69,000,000 GLD
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Mining (Larger) & Points Collection (Smaller) Arena */}
+          <div className="obsidian-surface rounded-3xl p-6 sm:p-7 flex flex-col items-center gap-6 relative overflow-hidden border border-white/10">
+            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
+
+            <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-start">
+              <div>
+                <h2 className="font-display text-lg font-bold text-white tracking-tight">
+                  {t('dashboard.miningAndPoints')}
+                </h2>
+                <p className="text-xs text-gray-400">
+                  {t('dashboard.miningLockedDesc')}
+                </p>
+              </div>
+              <span className="font-mono tabular-nums text-sm font-bold text-gold shrink-0" dir="ltr">
+                {userPoints.toLocaleString()} {t('dashboard.ptsShort')}
+              </span>
+            </div>
+
+            <div className="w-full flex flex-row items-center justify-center gap-6 sm:gap-12 py-3">
+              {/* Dominant Centerpiece: Disabled Mining Button (Larger) */}
+              <div className="flex flex-col items-center gap-2.5">
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="relative w-40 h-40 sm:w-48 sm:h-48 rounded-full flex flex-col items-center justify-center gap-2.5 border-2 border-red-500/35 bg-[#090B10] text-gray-300 cursor-not-allowed select-none overflow-hidden shadow-[0_14px_38px_rgba(0,0,0,0.65)]"
+                >
+                  <img
+                    src={restrictedCoreImg}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 w-full h-full object-cover opacity-40 grayscale"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-b from-[#07090E]/55 via-[#07090E]/75 to-[#07090E]/90" />
+                  <svg className="absolute inset-2 w-[calc(100%-16px)] h-[calc(100%-16px)] pointer-events-none" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="47" fill="none" stroke="rgba(239,68,68,0.28)" strokeWidth="1" strokeDasharray="3 4" />
+                  </svg>
+                  <div className="relative z-10 w-12 h-12 rounded-full bg-red-500/15 border border-red-500/35 flex items-center justify-center">
+                    <Lock className="w-6 h-6 text-red-400" />
+                  </div>
+                  <span className="relative z-10 font-display font-bold text-sm sm:text-base tracking-wider text-red-400 uppercase px-2 text-center">
+                    {t('dashboard.restricted')}
+                  </span>
+                </button>
+                <span className="text-[11px] text-gray-500 font-semibold uppercase tracking-wider text-center">
+                  {t('dashboard.miningNodeRestricted')}
+                </span>
+              </div>
+
+              {/* Smaller Companion Action: Points Collection Button */}
+              <div className="flex flex-col items-center gap-2.5">
+                <motion.button
+                  whileTap={pointsCooldownSeconds === 0 && !isWaitingForPointsAd && !isCollectingPoints ? { scale: 0.94 } : undefined}
+                  onClick={onCollectPoints}
+                  disabled={pointsCooldownSeconds > 0 || isWaitingForPointsAd || isCollectingPoints}
+                  className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-full flex flex-col items-center justify-center gap-1 border-2 transition-all duration-300 px-2 text-center overflow-hidden ${
+                    pointsCooldownSeconds > 0 || isWaitingForPointsAd || isCollectingPoints
+                      ? 'border-white/15 bg-[#10141D] text-gray-400 cursor-not-allowed'
+                      : 'border-gold bg-[#14110A] gold-glow hover:brightness-110 cursor-pointer'
+                  }`}
+                >
+                  {pointsCooldownSeconds === 0 && !isWaitingForPointsAd && !isCollectingPoints && (
+                    <>
+                      <img
+                        src={goldEmblemImg}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full object-cover opacity-25"
+                        referrerPolicy="no-referrer"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/60 to-black/80" />
+                    </>
+                  )}
+                  <div className="relative z-10 flex flex-col items-center justify-center gap-1">
+                    {isWaitingForPointsAd || isCollectingPoints ? (
+                      <>
+                        <Loader2 className="w-5 h-5 text-gold animate-spin" />
+                        <span className="font-bold text-[10px] text-gold leading-tight">
+                          {isWaitingForPointsAd ? t('dashboard.watchingAd') : t('dashboard.saving')}
+                        </span>
+                      </>
+                    ) : pointsCooldownSeconds > 0 ? (
+                      <>
+                        <Clock className="w-4 h-4 text-gray-400" />
+                        <span className="font-mono tabular-nums font-bold text-xs text-white" dir="ltr">
+                          {formatPointsCooldown(pointsCooldownSeconds)}
+                        </span>
+                        <span className="text-[9px] text-gray-400 uppercase font-semibold">{t('dashboard.cooldown')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-5 h-5 text-gold" />
+                        <span className="font-display font-bold text-[10px] tracking-wide text-white uppercase leading-tight">
+                          {t('dashboard.pointsCollection')}
+                        </span>
+                        <span className="font-mono tabular-nums text-[10px] font-bold text-gold" dir="ltr">
+                          +10 {t('dashboard.ptsShort')}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </motion.button>
+                <span className="text-[11px] text-gold/85 font-semibold uppercase tracking-wider text-center">
+                  {t('dashboard.hourlyLimit')}
+                </span>
+              </div>
+            </div>
+
+            {(pointsMessage || miningMessage) && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className={`text-xs font-semibold px-4 py-3 rounded-xl text-center w-full ${
+                  (pointsMessage || miningMessage)?.type === 'success'
+                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25'
+                    : 'bg-red-500/15 text-red-300 border border-red-500/25'
+                }`}
+              >
+                {(pointsMessage || miningMessage)?.text}
+              </motion.div>
+            )}
+
+            <p className="text-gold/90 text-xs font-medium text-center leading-relaxed px-2">
+              {t('dashboard.distributionLabel')}
             </p>
-          )}
+          </div>
+
+          {/* System Statistics & Supply Table */}
+          <div className="obsidian-surface rounded-2xl overflow-hidden border border-white/10">
+            <div className="px-4 py-3 border-b border-white/10 bg-white/[0.02] flex items-center justify-between">
+              <span className="font-display text-xs font-bold uppercase tracking-[0.14em] text-gray-300">
+                {t('dashboard.networkEconomics')}
+              </span>
+              <span className="text-[11px] font-mono text-gold/80">{t('dashboard.gldReserve')}</span>
+            </div>
+            <table className="w-full text-start text-xs">
+              <tbody className="divide-y divide-white/[0.06]">
+                <tr className="hover:bg-white/[0.02] transition-colors">
+                  <td className="px-4 py-3.5 text-gray-400 font-medium">{t('dashboard.totalMinedSystem')}</td>
+                  <td className="px-4 py-3.5 text-end font-mono tabular-nums font-bold text-gold whitespace-nowrap" dir="ltr">800,730,322.322 GLD</td>
+                </tr>
+                <tr className="hover:bg-white/[0.02] transition-colors">
+                  <td className="px-4 py-3.5 text-gray-400 font-medium">{t('dashboard.totalInvestments')}</td>
+                  <td className="px-4 py-3.5 text-end font-mono tabular-nums font-bold text-emerald-400 whitespace-nowrap" dir="ltr">~2,000,000,000 USDT</td>
+                </tr>
+                <tr className="hover:bg-white/[0.02] transition-colors">
+                  <td className="px-4 py-3.5 text-gray-400 font-medium">{t('dashboard.totalAdRevenue')}</td>
+                  <td className="px-4 py-3.5 text-end font-mono tabular-nums font-bold text-white whitespace-nowrap" dir="ltr">$78,000</td>
+                </tr>
+                <tr className="hover:bg-white/[0.02] transition-colors">
+                  <td className="px-4 py-3.5 text-gray-400 font-medium align-top">{t('dashboard.preSale')}</td>
+                  <td className="px-4 py-3.5 text-end">
+                    <div className="font-bold text-white">{t('dashboard.preSaleTokens')}</div>
+                    <div className="text-[11px] text-gray-400 mt-1 leading-snug">
+                      {t('dashboard.preSaleDist')}
+                    </div>
+                  </td>
+                </tr>
+                <tr className="hover:bg-white/[0.02] transition-colors">
+                  <td className="px-4 py-3.5 text-gray-400 font-medium align-top">{t('dashboard.targetTotalSupply')}</td>
+                  <td className="px-4 py-3.5 text-end font-bold text-gold leading-snug">
+                    {t('dashboard.targetSupplyValue')}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <div className="flex flex-col items-center gap-4">
-          {miningMessage && (
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className={`text-[10px] font-bold px-4 py-2 rounded-lg text-center ${
-                miningMessage.type === 'success' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
-              }`}
-            >
-              {miningMessage.text}
-            </motion.div>
-          )}
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            onClick={() => {
-              if (isFinished) handleClaim();
-              else if (!isMining) onStartMining();
-            }}
-            disabled={isMining}
-            className={`w-44 h-44 rounded-full flex flex-col items-center justify-center gap-2 border-4 transition-all duration-500 ripple ${
-              isMining 
-              ? 'border-gold bg-gold/10 gold-glow' 
-              : isFinished
-              ? 'border-green-500 bg-green-500/10 gold-glow'
-              : 'border-gray-700 bg-gray-800/50 hover:border-gold/50'
-            }`}
+        {/* Secondary Column: Financial Partners & Global Market */}
+        <div className="lg:col-span-5 flex flex-col gap-6">
+          {/* Financial Partners Section */}
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="obsidian-surface rounded-3xl p-5 border border-white/10 flex flex-col gap-4 relative overflow-hidden"
           >
-            <Zap className={`w-14 h-14 ${isMining ? 'text-gold fill-gold animate-pulse' : isFinished ? 'text-green-500 fill-green-500 gold-glow' : 'text-gray-500'}`} />
-            <span className={`font-bold text-sm tracking-widest ${isMining ? 'text-gold' : isFinished ? 'text-green-500' : 'text-gray-500'}`}>
-              {isMining ? (t('dashboard.mining_active') || 'MINING...') : isFinished ? (t('dashboard.finished') || 'FINISHED') : (t('dashboard.startMining') || 'START MINING')}
-            </span>
-          </motion.button>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center text-gold">
+                  <Icon name="gem" className="w-4 h-4 text-gold" />
+                </div>
+                <div>
+                  <h3 className="font-display text-sm font-bold text-white uppercase tracking-wider">
+                    {t('dashboard.financialPartners')}
+                  </h3>
+                  <p className="text-[11px] text-gray-400 leading-none mt-1">
+                    {t('dashboard.topBackersCustody')}
+                  </p>
+                </div>
+              </div>
+              <span className="text-[11px] text-emerald-400 font-semibold uppercase tracking-wider">
+                {t('dashboard.verified')}
+              </span>
+            </div>
+            
+            <div className="relative overflow-hidden bg-[#06080D] rounded-2xl border border-white/10 h-20 w-full flex flex-col justify-center shadow-inner">
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#07090E] select-none pointer-events-none">
+                <span className="text-[10px] text-gold/45 font-bold tracking-widest uppercase flex items-center gap-1.5">
+                  <Icon name="shield-check" className="w-3.5 h-3.5 text-gold/60" /> {t('dashboard.verifiedBackers')}
+                </span>
+                <span className="text-[9px] text-gray-500 font-medium tracking-wider mt-0.5">{t('dashboard.ecosystemSecure')}</span>
+              </div>
 
-          {(minedAmount > 0) && (
-            <motion.button
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              onClick={handleClaim}
-              className="bg-gold-gradient text-black font-extrabold px-8 py-2 rounded-full gold-glow hover:brightness-110 active:scale-95 transition-all text-sm"
-            >
-              {t('dashboard.claimReward') || 'CLAIM REWARD'}
-            </motion.button>
-          )}
+              <motion.div 
+                drag="y"
+                dragConstraints={{ top: 0, bottom: 45 }}
+                dragElastic={0.4}
+                whileDrag={{ cursor: 'grabbing', filter: 'brightness(1.15)' }}
+                className="absolute inset-x-0 top-0 bottom-0 bg-gradient-to-r from-[#0B0E16] via-[#121824] to-[#0B0E16] px-2.5 flex items-center justify-between border-b-2 border-gold/50 shadow-2xl z-10 select-none cursor-grab active:cursor-grabbing divide-x divide-white/5"
+              >
+                {[
+                  { src: '/1.jfif', alt: 'Partner 1' },
+                  { src: '/2.png', alt: 'Partner 2' },
+                  { src: '/3.jfif', alt: 'Partner 3' },
+                  { src: '/4.jfif', alt: 'Partner 4' }
+                ].map((partner, idx) => (
+                  <div 
+                    key={idx} 
+                    className="flex-1 h-full flex items-center justify-center p-2.5 bg-black/[0.15] hover:bg-white/[0.02] transition-all"
+                  >
+                    <img 
+                      src={partner.src} 
+                      alt={partner.alt}
+                      className="max-h-full max-w-full object-contain filter brightness-95 contrast-105 transition-all duration-300"
+                      referrerPolicy="no-referrer"
+                    />
+                  </div>
+                ))}
+              </motion.div>
+            </div>
+          </motion.div>
+
+          {/* Market Ticker */}
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center justify-between px-1">
+              <h3 className="font-display font-semibold text-lg text-white">{t('dashboard.globalMarket')}</h3>
+              <button 
+                onClick={onViewAll}
+                className="min-h-[44px] px-2 text-gold text-xs font-semibold flex items-center gap-1 hover:brightness-110 transition-all cursor-pointer whitespace-nowrap"
+              >
+                {t('dashboard.viewAll')} <Icon name="chevron-right" className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="obsidian-surface rounded-2xl overflow-hidden border border-white/10">
+              <table className="w-full text-start text-sm">
+                <thead className="bg-white/[0.03] text-gray-400 text-[11px] uppercase tracking-wider">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold text-start">{t('dashboard.asset')}</th>
+                    <th className="px-4 py-3 font-semibold text-end">{t('dashboard.price')}</th>
+                    <th className="px-4 py-3 font-semibold text-end">{t('dashboard.change24h')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.06]">
+                  {loading ? (
+                    Array.from({ length: 5 }).map((_, i) => (
+                      <tr key={i}>
+                        <td className="px-4 py-4"><Skeleton className="w-24 h-4" /></td>
+                        <td className="px-4 py-4 text-end"><Skeleton className="w-16 h-4 ms-auto" /></td>
+                        <td className="px-4 py-4 text-end"><Skeleton className="w-12 h-4 ms-auto" /></td>
+                      </tr>
+                    ))
+                  ) : (
+                    marketData.map((item) => (
+                      <tr key={item.symbol} className="hover:bg-white/[0.03] transition-colors">
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-2.5">
+                            <CoinIcon image={item.image} symbol={item.symbol} className="w-6 h-6" />
+                            <div className="flex flex-col">
+                              <span className="font-semibold text-white text-sm">{item.name}</span>
+                              <span className="text-gray-500 text-[10px] uppercase tracking-wider">{item.symbol}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5 text-end font-mono tabular-nums text-white" dir="ltr">
+                          {typeof item.current_price === 'number' 
+                            ? `$${item.current_price.toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+                            : <span className="text-gold font-bold text-[10px] uppercase whitespace-nowrap font-sans">
+                                {item.current_price === 'Coming Soon' ? t('dashboard.comingSoon') : t('dashboard.listingSoon')}
+                              </span>
+                          }
+                        </td>
+                        <td className={`px-4 py-3.5 text-end font-mono tabular-nums font-medium ${item.price_change_percentage_24h >= 0 ? 'text-emerald-400' : 'text-red-400'}`} dir="ltr">
+                          <div className="flex items-center justify-end gap-1">
+                            {item.price_change_percentage_24h >= 0 ? <Icon name="trending-up" className="w-3 h-3" /> : <Icon name="trending-down" className="w-3 h-3" />}
+                            {item.price_change_percentage_24h != null ? Math.abs(item.price_change_percentage_24h).toFixed(2) : '0.00'}%
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
-
-        <p className="text-gray-500 text-[10px] text-center max-w-[220px]">
-          Current rate: {(MINING_RATE_PER_SECOND * 3600).toFixed(3)} GLD/hr • 2 hour sessions • Session resets on claim
-        </p>
       </div>
-
-      {/* Market Ticker */}
-      <section className="flex flex-col gap-4">
-        <div className="flex items-center justify-between px-2">
-          <h3 className="font-semibold text-lg">Global Market</h3>
-          <button 
-            onClick={onViewAll}
-            className="text-gold text-xs font-medium flex items-center gap-1 hover:brightness-110 transition-all"
-          >
-            View All <Icon name="chevron-right" className="w-3 h-3" />
-          </button>
-        </div>
-        <div className="glass rounded-2xl overflow-hidden">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-white/5 text-gray-400 text-xs uppercase">
-              <tr>
-                <th className="px-4 py-3 font-medium">Asset</th>
-                <th className="px-4 py-3 font-medium text-right">Price</th>
-                <th className="px-4 py-3 font-medium text-right">24h</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {loading ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i}>
-                    <td className="px-4 py-4"><Skeleton className="w-24 h-4" /></td>
-                    <td className="px-4 py-4 text-right"><Skeleton className="w-16 h-4 ml-auto" /></td>
-                    <td className="px-4 py-4 text-right"><Skeleton className="w-12 h-4 ml-auto" /></td>
-                  </tr>
-                ))
-              ) : (
-                marketData.map((item) => (
-                  <tr key={item.symbol} className="hover:bg-white/5 transition-colors">
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-2">
-                        <CoinIcon image={item.image} symbol={item.symbol} className="w-5 h-5" />
-                        <div className="flex flex-col">
-                          <span className="font-semibold">{item.name}</span>
-                          <span className="text-gray-500 text-[10px] uppercase">{item.symbol}</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-4 text-right font-mono">
-                      {typeof item.current_price === 'number' 
-                        ? `$${item.current_price.toLocaleString(undefined, { minimumFractionDigits: 2 })}`
-                        : <span className="text-gold font-bold text-[10px] uppercase whitespace-nowrap">{item.current_price}</span>
-                      }
-                    </td>
-                    <td className={`px-4 py-4 text-right font-medium ${item.price_change_percentage_24h >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                      <div className="flex items-center justify-end gap-1">
-                        {item.price_change_percentage_24h >= 0 ? <Icon name="trending-up" className="w-3 h-3" /> : <Icon name="trending-down" className="w-3 h-3" />}
-                        {item.price_change_percentage_24h != null ? Math.abs(item.price_change_percentage_24h).toFixed(2) : '0.00'}%
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
     </div>
   );
 };
@@ -890,114 +1047,120 @@ const WalletTab = ({
   marketPrices: Record<string, number>
 }) => {
   const { t } = useTranslation();
+  const INTERNAL_KEYS = new Set(['SCRATCH_COUNT', 'SCRATCH_LAST_TIME', 'POINTS', 'POINTS_LAST_TIME']);
+  const visibleAssets = Object.entries(userAssets).filter(([symbol]) => !INTERNAL_KEYS.has(symbol.toUpperCase()));
+
   // Use marketPrices if available, otherwise fallback to MOCK_COINS or 0
-  const totalBalance = Object.entries(userAssets).reduce((acc, [symbol, balance]) => {
+  const totalBalance = visibleAssets.reduce((acc, [symbol, balance]) => {
     const upperSymbol = symbol.toUpperCase();
     const price = marketPrices[upperSymbol] || MOCK_COINS.find(c => c.symbol === upperSymbol)?.price || 0;
     return acc + (balance * price);
   }, 0);
 
   return (
-    <div className="flex flex-col gap-6 pb-24">
+    <div className="flex flex-col gap-6 pb-28">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold text-gold-gradient">{t('wallet.portfolio') || 'Portfolio'}</h1>
+        <h1 className="font-display text-2xl font-bold text-gold-gradient">{t('wallet.portfolio') || 'Portfolio'}</h1>
         <p className="text-gray-400 text-sm">{t('wallet.portfolioDesc') || 'Manage your global assets'}</p>
       </header>
 
-      {/* Migration Card */}
-      <div className={`glass rounded-3xl p-5 border-gold/40 bg-gradient-to-r from-gold/10 to-transparent relative overflow-hidden transition-all duration-500 ${migrationStatus ? 'gold-glow' : 'opacity-80'}`}>
-        <div className="flex items-center gap-4 mb-4">
-          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors ${migrationStatus ? 'bg-gold/20 text-gold' : 'bg-green-500/20 text-green-400'}`}>
-            {migrationStatus ? <Icon name="refresh-cw" className="w-6 h-6 animate-spin-slow" /> : <Icon name="check-square" className="w-6 h-6" />}
-          </div>
-          <div>
-            <h4 className={`font-bold ${migrationStatus ? 'text-gold' : 'text-green-400'}`}>
-              {migrationStatus ? (t('wallet.migrationDetected') || 'Migration detected') : (t('wallet.walletVerified') || 'Wallet Verified')}
-            </h4>
-            <p className="text-gray-400 text-xs">
-              {migrationStatus ? (t('wallet.migrationFound') || 'Digital Gold V1 assets found') : (t('wallet.legacySynced') || 'Legacy assets successfully synced')}
-            </p>
-          </div>
-        </div>
-        <button 
-          onClick={onMainSync}
-          disabled={!migrationStatus}
-          className={`w-full font-extrabold py-4 rounded-xl transition-all flex items-center justify-center gap-3 text-lg ${
-            migrationStatus 
-            ? 'bg-gold-gradient text-black gold-glow hover:brightness-110 active:scale-[0.98]' 
-            : 'bg-white/5 text-gray-500 cursor-default'
-          }`}
-        >
-          {migrationStatus ? <><Icon name="refresh-cw" className="w-5 h-5" /> {t('wallet.syncLegacy') || 'Sync Legacy Assets'}</> : (t('wallet.walletVerified') || 'Wallet Verified')}
-        </button>
-      </div>
-
-      {/* Portfolio Card */}
-      <div className="glass rounded-3xl p-6 bg-gradient-to-br from-white/5 to-transparent relative overflow-hidden">
-        <div className="absolute -top-10 -right-10 w-32 h-32 bg-gold/5 rounded-full blur-3xl" />
-        
-        <div className="flex flex-col gap-1 mb-1">
-          <p className="text-gray-400 text-xs uppercase tracking-widest">{t('dashboard.balance') || 'Total Estimated Balance'}</p>
-          <p className="text-[10px] text-gold/60 font-medium italic">* {t('wallet.realTimeDisclaimer') || 'Real-time market prices (GLD fixed until listing)'}</p>
-        </div>
-        <h2 className="text-3xl font-bold mb-6">${totalBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h2>
-        
-        <div className="flex gap-3">
-          <button className="flex-1 bg-white/10 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-white/20 transition-colors border border-white/5">
-            <Icon name="arrow-up-right" className="w-4 h-4" /> {t('wallet.send')}
-          </button>
-          <button className="flex-1 bg-white/10 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-white/20 transition-colors border border-white/5">
-            <Icon name="arrow-down-left" className="w-4 h-4" /> {t('wallet.receive')}
-          </button>
-        </div>
-      </div>
-
-      {/* Assets List */}
-      <section className="flex flex-col gap-4">
-        <h3 className="font-semibold text-lg px-2">Asset List</h3>
-        <div className="flex flex-col gap-3">
-          {Object.keys(userAssets).length === 0 ? (
-            <div className="glass rounded-2xl p-8 flex flex-col items-center justify-center text-center border-dashed border-white/10">
-              <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-gray-500 mb-3">
-                <Wallet className="w-6 h-6 opacity-20" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-5 flex flex-col gap-6">
+          {/* Migration Card */}
+          <div className={`obsidian-surface rounded-3xl p-5 border border-gold/30 relative overflow-hidden transition-all duration-500 ${migrationStatus ? 'gold-glow' : ''}`}>
+            <div className="flex items-center gap-4 mb-4">
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors shrink-0 ${migrationStatus ? 'bg-gold/15 text-gold border border-gold/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'}`}>
+                {migrationStatus ? <Icon name="refresh-cw" className="w-6 h-6 animate-spin-slow" /> : <Icon name="check-square" className="w-6 h-6" />}
               </div>
-              <p className="text-gray-500 text-sm">No assets found.</p>
-              <p className="text-gold text-xs font-bold mt-1">Click Sync to migrate</p>
+              <div>
+                <h4 className={`font-display font-bold ${migrationStatus ? 'text-gold' : 'text-emerald-400'}`}>
+                  {migrationStatus ? (t('wallet.migrationDetected') || 'Migration detected') : (t('wallet.walletVerified') || 'Wallet Verified')}
+                </h4>
+                <p className="text-gray-400 text-xs">
+                  {migrationStatus ? (t('wallet.migrationFound') || 'Digital Gold V1 assets found') : (t('wallet.legacySynced') || 'Legacy assets successfully synced')}
+                </p>
+              </div>
             </div>
-          ) : (
-            Object.entries(userAssets).map(([symbol, balance]) => {
-              const coinInfo = MOCK_COINS.find(c => c.symbol.toLowerCase() === symbol.toLowerCase());
-              const name = coinInfo?.name || symbol;
-              const icon = coinInfo?.icon || 'https://github.com/karimoshka93/athenachain2/blob/main/public/pi.png?raw=true';
-              
-              return (
-                <div key={symbol} className="glass rounded-2xl p-4 flex items-center justify-between hover:bg-white/5 transition-colors cursor-pointer border-white/5">
-                  <div className="flex items-center gap-4">
-                    <CoinIcon image={coinInfo?.icon} symbol={symbol} className="w-10 h-10" />
-                    <div className="flex flex-col">
-                      <span className="font-bold text-sm">{name}</span>
-                      <span className="text-gray-500 text-[10px] uppercase font-semibold tracking-wider">{symbol}</span>
+            <button 
+              onClick={onMainSync}
+              disabled={!migrationStatus}
+              className={`w-full min-h-[48px] font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-2.5 text-sm ${
+                migrationStatus 
+                ? 'bg-gold-gradient text-black gold-glow hover:brightness-110 active:scale-[0.98] cursor-pointer' 
+                : 'bg-white/[0.04] text-gray-500 border border-white/5 cursor-default'
+              }`}
+            >
+              {migrationStatus ? <><Icon name="refresh-cw" className="w-4 h-4" /> {t('wallet.syncLegacy') || 'Sync Legacy Assets'}</> : (t('wallet.walletVerified') || 'Wallet Verified')}
+            </button>
+          </div>
+
+          {/* Portfolio Card */}
+          <div className="obsidian-surface rounded-3xl p-6 border border-white/10 relative overflow-hidden">
+            <div className="flex flex-col gap-1 mb-2">
+              <p className="text-gray-400 text-[11px] uppercase tracking-[0.16em]">{t('dashboard.balance') || 'Total Estimated Balance'}</p>
+              <p className="text-xs text-gold/70 font-medium">{t('wallet.realTimeDisclaimer') || 'Real-time market prices · GLD fixed until listing'}</p>
+            </div>
+            <h2 className="font-mono tabular-nums text-3xl font-bold text-white mb-6">
+              ${totalBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </h2>
+            
+            <div className="flex gap-3">
+              <button className="flex-1 min-h-[46px] bg-white/[0.06] text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-white/[0.12] transition-colors border border-white/10 cursor-pointer">
+                <Icon name="arrow-up-right" className="w-4 h-4 text-gold" /> {t('wallet.send')}
+              </button>
+              <button className="flex-1 min-h-[46px] bg-white/[0.06] text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-white/[0.12] transition-colors border border-white/10 cursor-pointer">
+                <Icon name="arrow-down-left" className="w-4 h-4 text-gold" /> {t('wallet.receive')}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Assets List */}
+        <section className="lg:col-span-7 flex flex-col gap-4">
+          <h3 className="font-display font-semibold text-lg px-1 text-white">{t('wallet.assetList')}</h3>
+          <div className="flex flex-col gap-3">
+            {visibleAssets.length === 0 ? (
+              <div className="obsidian-surface rounded-2xl p-8 flex flex-col items-center justify-center text-center border border-dashed border-white/15">
+                <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-gray-500 mb-3">
+                  <Wallet className="w-6 h-6 opacity-40" />
+                </div>
+                <p className="text-gray-400 text-sm">{t('wallet.noAssets')}</p>
+                <p className="text-gold text-xs font-semibold mt-1">{t('wallet.syncToMigrate')}</p>
+              </div>
+            ) : (
+              visibleAssets.map(([symbol, balance]) => {
+                const coinInfo = MOCK_COINS.find(c => c.symbol.toLowerCase() === symbol.toLowerCase());
+                const name = coinInfo?.name || symbol;
+                
+                return (
+                  <div key={symbol} className="obsidian-surface rounded-2xl p-4 flex items-center justify-between hover:border-gold/30 transition-colors border border-white/10">
+                    <div className="flex items-center gap-4">
+                      <CoinIcon image={coinInfo?.icon} symbol={symbol} className="w-10 h-10" />
+                      <div className="flex flex-col">
+                        <span className="font-bold text-sm text-white">{name}</span>
+                        <span className="text-gray-500 text-[11px] uppercase font-semibold tracking-wider">{symbol}</span>
+                      </div>
                     </div>
-                  </div>
                     <div className="flex flex-col items-end">
-                      <span className="font-mono font-bold text-sm">
+                      <span className="font-mono tabular-nums font-bold text-sm text-white" dir="ltr">
                         {balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
                       </span>
-                      <span className="text-gray-500 text-[10px]">
+                      <span className="text-gray-400 font-mono tabular-nums text-[11px]" dir="ltr">
                         {(() => {
                           const upperSymbol = symbol.toUpperCase();
-                          if (upperSymbol === 'PI') return 'Soon';
+                          if (upperSymbol === 'PI') return <span className="font-sans">{t('wallet.soon')}</span>;
                           const price = marketPrices[upperSymbol] || MOCK_COINS.find(c => c.symbol === upperSymbol)?.price || 0;
                           return `$${(balance * price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
                         })()}
                       </span>
                     </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </section>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </section>
+      </div>
     </div>
   );
 };
@@ -1007,13 +1170,27 @@ const TasksTab = ({
   onCompleteTask 
 }: { 
   completedTasks: number[], 
-  onCompleteTask: (taskId: number, reward: number) => void 
+  onCompleteTask: (taskId: number, reward: number) => Promise<void> | void 
 }) => {
   const { t } = useTranslation();
   const [taskCodes, setTaskCodes] = useState<Record<number, string>>({});
   const [errorMessages, setErrorMessages] = useState<Record<number, string>>({});
   const [visitedTasks, setVisitedTasks] = useState<number[]>([]);
   const [completingTaskId, setCompletingTaskId] = useState<number | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const formatCooldownTimer = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  };
 
   const handleVerify = async (task: any) => {
     const inputCode = taskCodes[task.id]?.trim().toLowerCase();
@@ -1037,106 +1214,127 @@ const TasksTab = ({
   };
 
   return (
-    <div className="flex flex-col gap-6 pb-24">
+    <div className="flex flex-col gap-6 pb-28 max-w-2xl">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold text-gold-gradient">{t('tasks.title') || 'Tasks & Rewards'}</h1>
-        <p className="text-gray-400 text-sm">{t('tasks.description') || 'Earn GLD by supporting the network'}</p>
+        <h1 className="font-display text-2xl font-bold text-gold-gradient">{t('tasks.title')}</h1>
+        <p className="text-gray-400 text-sm">{t('tasks.earnPointsDesc')}</p>
       </header>
 
       <div className="flex flex-col gap-3">
         {TASKS.map((task) => {
           let isCompleted = completedTasks.includes(task.id);
           const isHourly = (task as any).isHourly;
+          let remainingSeconds = 0;
           
-          if (isHourly && isCompleted) {
+          if (isHourly) {
             const lastDone = localStorage.getItem(`last_done_${task.id}`);
-            if (lastDone) {
-              const diff = Date.now() - parseInt(lastDone);
-              if (diff >= 3600000) {
-                isCompleted = false;
-              }
+            const lastDoneMs = lastDone ? parseInt(lastDone, 10) : 0;
+            if (lastDoneMs > 0 && !Number.isNaN(lastDoneMs)) {
+              const remainingMs = Math.max(0, 3600000 - (nowMs - lastDoneMs));
+              remainingSeconds = Math.ceil(remainingMs / 1000);
+            }
+            if (isCompleted && remainingSeconds === 0) {
+              isCompleted = false;
             }
           }
 
-          const needsCode = !!task.requiredCode;
+          const needsCode = !!(task as any).requiredCode;
           const isVisited = visitedTasks.includes(task.id);
-          const isRed = (task as any).isRed;
+          const taskTitle = task.id === 8 ? t('tasks.watchAdTitle') : task.title;
+          const taskFreq = isHourly ? t('tasks.every1Hour') : task.frequency;
 
           return (
             <div 
               key={task.id} 
-              className={`glass rounded-2xl p-5 flex flex-col gap-4 group transition-all ${
-                isCompleted ? 'opacity-50 border-green-500/30' : (isRed ? 'border-red-500/50 bg-red-500/5 shadow-[0_0_20px_rgba(239,68,68,0.1)]' : 'hover:border-gold/30')
+              className={`obsidian-surface rounded-2xl p-5 flex flex-col gap-4 group transition-all border ${
+                isCompleted ? 'opacity-85 border-emerald-500/30' : 'border-gold/25 hover:border-gold/50'
               }`}
             >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors ${
-                    isCompleted ? 'bg-green-500/10 text-green-500' : (isRed ? 'bg-red-500/10 text-red-500' : 'bg-white/5 text-gold group-hover:bg-gold/10')
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4 min-w-0 flex-1">
+                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors shrink-0 border ${
+                    isCompleted ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400' : 'bg-gold/10 border-gold/25 text-gold'
                   }`}>
                     {isCompleted ? <ShieldCheck className="w-5 h-5" /> : task.icon}
                   </div>
-                  <div className="flex flex-col">
-                    <span className={`font-bold text-sm ${isCompleted ? 'text-gray-400 line-through' : (isRed ? 'text-red-400' : '')}`}>{task.title}</span>
-                    <div className="flex items-center gap-2">
-                      <span className={`${isCompleted ? 'text-green-500' : (isRed ? 'text-red-500 underline decoration-red-500/30 underline-offset-4' : 'text-gold')} text-xs font-bold uppercase tracking-wider`}>
-                        {isCompleted ? 'Rewarded' : `+${task.reward} GLD`}
-                      </span>
-                      <span className={`text-[10px] uppercase tracking-tighter px-1.5 py-0.5 rounded ${isRed && !isCompleted ? 'bg-red-500/20 text-red-400 border border-red-500/20' : 'text-gray-500 bg-white/5'}`}>{task.frequency}</span>
-                    </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className={`font-display font-bold text-sm sm:text-base ${isCompleted ? 'text-gray-300' : 'text-white'}`}>
+                      {taskTitle}
+                    </span>
+                    <span className={`${isCompleted ? 'text-emerald-400' : 'text-gold'} text-xs font-mono tabular-nums font-bold mt-0.5`}>
+                      {isCompleted ? t('tasks.rewarded') : `+${task.reward} ${t('tasks.pointsUnit')}`} · <span className="text-gray-400 font-sans font-normal">{taskFreq}</span>
+                    </span>
                   </div>
                 </div>
                 
                 {isCompleted ? (
-                  <div className="bg-green-500/10 text-green-500 px-4 py-2 rounded-lg text-sm font-bold">
-                    Done
+                  <div className="flex flex-col items-end gap-1.5 shrink-0">
+                    {isHourly && remainingSeconds > 0 ? (
+                      <div className="bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 px-3.5 py-2 rounded-xl flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span className="text-[11px] font-semibold uppercase tracking-wider">{t('tasks.nextIn')}</span>
+                        <span className="font-mono tabular-nums font-bold text-sm text-white" dir="ltr">
+                          {formatCooldownTimer(remainingSeconds)}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="bg-emerald-500/15 text-emerald-400 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                        {t('tasks.doneBtn')}
+                      </div>
+                    )}
                   </div>
                 ) : (
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 shrink-0">
                     {!needsCode && isVisited && (
                       <button 
                         onClick={async () => {
                           setCompletingTaskId(task.id);
                           await onCompleteTask(task.id, task.reward);
+                          setVisitedTasks(prev => prev.filter(id => id !== task.id));
+                          setNowMs(Date.now());
                           setCompletingTaskId(null);
                         }}
                         disabled={completingTaskId === task.id}
-                        className="bg-green-500 text-black px-4 py-2 rounded-lg text-sm font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                        className="min-h-[44px] bg-emerald-500 text-black px-4 py-2 rounded-xl text-xs font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer whitespace-nowrap"
                       >
-                        {completingTaskId === task.id ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Check'}
+                        {completingTaskId === task.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t('tasks.claimRewardBtn')}
                       </button>
                     )}
                     <button 
                       onClick={() => handleGo(task)}
-                      className={`${!needsCode && isVisited ? 'bg-white/5 text-gray-400' : (isRed ? 'bg-red-600/90 text-white shadow-lg shadow-red-900/20' : 'bg-gold/10 text-gold group-hover:bg-gold group-hover:text-black')} px-4 py-2 rounded-lg text-sm font-bold transition-all`}
+                      className={`min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                        !needsCode && isVisited
+                          ? 'bg-white/10 text-gray-300 hover:bg-white/15'
+                          : 'bg-gold-gradient text-black hover:brightness-110 shadow-lg shadow-gold/15'
+                      }`}
                     >
-                      {needsCode ? 'Go' : (isVisited ? 'Re-visit' : 'Go')}
+                      {needsCode ? 'Go' : (isVisited ? t('tasks.revisitBtn') : t('tasks.watchAdBtn'))}
                     </button>
                   </div>
                 )}
               </div>
 
               {!isCompleted && needsCode && (
-                <div className="flex flex-col gap-2 mt-2 pt-4 border-t border-white/5">
-                  <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Enter Verification Code</p>
+                <div className="flex flex-col gap-2 mt-2 pt-4 border-t border-white/10">
+                  <p className="text-[11px] text-gray-400 uppercase font-semibold tracking-wider">Enter Verification Code</p>
                   <div className="flex gap-2">
                     <input 
                       type="text"
                       value={taskCodes[task.id] || ''}
                       onChange={(e) => setTaskCodes(prev => ({ ...prev, [task.id]: e.target.value }))}
                       placeholder="Enter code from video..."
-                      className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-gold/50 transition-colors"
+                      className="flex-1 min-h-[44px] bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-gold/50 transition-colors"
                     />
                     <button 
                       onClick={() => handleVerify(task)}
                       disabled={completingTaskId === task.id}
-                      className="bg-gold-gradient text-black font-bold px-6 py-2 rounded-xl text-sm hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 flex items-center gap-2"
+                      className="min-h-[44px] bg-gold-gradient text-black font-bold px-6 py-2 rounded-xl text-sm hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer"
                     >
-                      {completingTaskId === task.id ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Verify'}
+                      {completingTaskId === task.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Verify'}
                     </button>
                   </div>
                   {errorMessages[task.id] && (
-                    <p className="text-red-400 text-[10px] font-medium">{errorMessages[task.id]}</p>
+                    <p className="text-red-400 text-xs font-medium">{errorMessages[task.id]}</p>
                   )}
                 </div>
               )}
@@ -1321,7 +1519,7 @@ const SettingsPage = ({
         </button>
         <div>
           <h1 className="text-2xl font-bold text-gold-gradient">{t('settings.title')}</h1>
-          <p className="text-gray-400 text-sm">App preferences & security</p>
+          <p className="text-gray-400 text-sm">{t('settings.subtitle')}</p>
         </div>
       </header>
 
@@ -1396,9 +1594,9 @@ const SettingsPage = ({
               <div className="w-10 h-10 rounded-xl bg-gold/10 flex items-center justify-center text-gold">
                 <Icon name="lock" className="w-5 h-5" />
               </div>
-              <div className="text-left">
+              <div className="text-start">
                 <h3 className="text-sm font-bold text-white">{t('settings.changePassword')}</h3>
-                <p className="text-[10px] text-gray-500 uppercase tracking-widest">Update your login security</p>
+                <p className="text-[10px] text-gray-500 uppercase tracking-widest">{t('settings.updateSecurity')}</p>
               </div>
             </div>
             <Icon name="chevron-right" className={`w-5 h-5 text-gray-500 transition-transform ${showPasswordForm ? 'rotate-90' : ''}`} />
@@ -1475,9 +1673,9 @@ const SettingsPage = ({
               <div className="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center text-red-500">
                 <Icon name="x" className="w-5 h-5" />
               </div>
-              <div className="text-left">
+              <div className="text-start">
                 <h3 className="text-sm font-bold text-red-500">{t('settings.deleteAccount')}</h3>
-                <p className="text-[10px] text-red-500/50 uppercase tracking-widest">Remove all data permanently</p>
+                <p className="text-[10px] text-red-500/50 uppercase tracking-widest">{t('settings.removeAllData')}</p>
               </div>
             </div>
             <Icon name="chevron-right" className={`w-5 h-5 text-red-500/30 transition-transform ${showDeleteConfirm ? 'rotate-90' : ''}`} />
@@ -2417,6 +2615,7 @@ const KYCPage = ({ data, onSync, onBack, hasLegacyUid }: {
   onBack: () => void,
   hasLegacyUid: boolean
 }) => {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -2433,12 +2632,12 @@ const KYCPage = ({ data, onSync, onBack, hasLegacyUid }: {
   return (
     <div className="flex flex-col gap-6 pb-24">
       <header className="flex items-center gap-4">
-        <button onClick={onBack} className="p-2 rounded-xl bg-white/5 border border-white/10 text-gray-400">
-          <Icon name="arrow-left" className="w-5 h-5" />
+        <button onClick={onBack} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-gray-400">
+          <Icon name="chevron-left" className="w-5 h-5" />
         </button>
         <div>
-          <h1 className="text-2xl font-bold text-gold-gradient">KYC Verification</h1>
-          <p className="text-gray-400 text-sm">Identity & Eligibility Status</p>
+          <h1 className="text-2xl font-bold text-gold-gradient">{t('kyc.title')}</h1>
+          <p className="text-gray-400 text-sm">{t('kyc.identityEligibility')}</p>
         </div>
       </header>
 
@@ -2448,20 +2647,20 @@ const KYCPage = ({ data, onSync, onBack, hasLegacyUid }: {
             <Icon name="lock" className="w-8 h-8" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-white">Wallet Not Synced</h3>
-            <p className="text-gray-400 text-sm mt-2">You must sync your legacy wallet first to access KYC verification.</p>
+            <h3 className="text-lg font-bold text-white">{t('kyc.walletNotSynced')}</h3>
+            <p className="text-gray-400 text-sm mt-2">{t('kyc.walletNotSyncedDesc')}</p>
           </div>
           <button 
             onClick={onBack}
             className="mt-2 px-6 py-2 rounded-xl bg-white/5 border border-white/10 text-white text-sm font-bold"
           >
-            Go Back
+            {t('kyc.goBack')}
           </button>
         </div>
       ) : loading ? (
         <div className="glass rounded-3xl p-12 flex flex-col items-center justify-center gap-4 border-gold/20">
           <Loader2 className="w-10 h-10 text-gold animate-spin" />
-          <p className="text-gold font-medium animate-pulse">Verifying Identity...</p>
+          <p className="text-gold font-medium animate-pulse">{t('kyc.verifyingIdentity')}</p>
         </div>
       ) : data?.status === 'verified' ? (
         <div className="flex flex-col gap-4">
@@ -2471,22 +2670,22 @@ const KYCPage = ({ data, onSync, onBack, hasLegacyUid }: {
                 <Icon name="shield-check" className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">KYC Verified</h3>
-                <p className="text-green-500/70 text-xs font-medium uppercase tracking-wider">Mainnet Eligible</p>
+                <h3 className="text-lg font-bold text-white">{t('kyc.kycVerified')}</h3>
+                <p className="text-green-500/70 text-xs font-medium uppercase tracking-wider">{t('kyc.mainnetEligible')}</p>
               </div>
             </div>
 
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-1 p-3 rounded-xl bg-white/5 border border-white/5">
-                <span className="text-[10px] text-gray-500 uppercase font-bold">Real Name</span>
+                <span className="text-[10px] text-gray-500 uppercase font-bold">{t('kyc.realName')}</span>
                 <span className="text-sm font-medium text-white">{data.realName}</span>
               </div>
               <div className="flex flex-col gap-1 p-3 rounded-xl bg-white/5 border border-white/5">
-                <span className="text-[10px] text-gray-500 uppercase font-bold">Phone Number</span>
+                <span className="text-[10px] text-gray-500 uppercase font-bold">{t('kyc.phone')}</span>
                 <span className="text-sm font-medium text-white">{data.phone}</span>
               </div>
               <div className="flex flex-col gap-1 p-3 rounded-xl bg-white/5 border border-white/5">
-                <span className="text-[10px] text-gray-500 uppercase font-bold">Verification Date</span>
+                <span className="text-[10px] text-gray-500 uppercase font-bold">{t('kyc.date')}</span>
                 <span className="text-sm font-medium text-white">{data.date}</span>
               </div>
             </div>
@@ -2494,7 +2693,7 @@ const KYCPage = ({ data, onSync, onBack, hasLegacyUid }: {
 
           <div className="p-4 rounded-2xl bg-gold/5 border border-gold/10">
             <p className="text-[10px] text-gold/70 leading-relaxed text-center italic">
-              Your identity has been successfully bridged from the legacy system. You are now eligible for the upcoming Mainnet migration.
+              {t('kyc.bridgedNote')}
             </p>
           </div>
         </div>
@@ -2504,17 +2703,17 @@ const KYCPage = ({ data, onSync, onBack, hasLegacyUid }: {
             <Icon name="x" className="w-10 h-10" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-white">Verification Failed</h3>
-            <p className="text-red-400 text-sm mt-2 font-medium">Failed. Wait for KYC Stage 3.</p>
+            <h3 className="text-xl font-bold text-white">{t('kyc.verificationFailed')}</h3>
+            <p className="text-red-400 text-sm mt-2 font-medium">{t('kyc.failedStage3')}</p>
             <p className="text-gray-500 text-xs mt-4 leading-relaxed">
-              We couldn't retrieve your complete KYC Stage 2 data from the legacy system. Please wait for the Stage 3 manual verification process.
+              {t('kyc.failedStage3Desc')}
             </p>
           </div>
           <button 
             onClick={onBack}
             className="w-full py-3 rounded-xl bg-white/5 border border-white/10 text-white font-bold"
           >
-            Return to Profile
+            {t('kyc.returnToProfile')}
           </button>
         </div>
       )}
@@ -2772,7 +2971,7 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
       items: [
         { name: t('common.wheel') || 'Wheel of Fortune', internalName: 'Wheel of Fortune', icon: <Zap className="w-5 h-5" />, isGame: true, gameType: 'wheel' },
         { name: t('common.slots') || 'Athena Slots', internalName: 'Athena Slots', icon: <Trophy className="w-5 h-5" />, isGame: true, gameType: 'slots' },
-        { name: 'Scratch Cards', internalName: 'Scratch Cards', icon: <Gem className="w-5 h-5 text-gold animate-pulse" />, isGame: true, gameType: 'scratch' },
+        { name: t('more.scratchCards'), internalName: 'Scratch Cards', icon: <Gem className="w-5 h-5 text-gold" />, isGame: true, gameType: 'scratch' },
         { name: 'MAHJONG', internalName: 'Mahjong', icon: <Gamepad2 className="w-5 h-5 text-gold" />, isGame: true, gameType: 'mahjong', isPaused: true },
         { name: 'SNAKE MINER', internalName: 'Snake Miner', icon: <Gamepad2 className="w-5 h-5 text-green-500" />, isGame: true, gameType: 'snake-game' },
         { name: 'PEPE CAVE', internalName: 'PEPE CAVE', icon: <Gamepad2 className="w-5 h-5 text-green-400" />, isGame: true, gameType: 'pepe-cave' },
@@ -2780,12 +2979,12 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
       ]
     },
     {
-      title: "AI & Innovation",
+      title: t('more.aiAndInnovation'),
       items: [
         { name: "AI Trading Bot", internalName: 'AI Trading Bot', icon: <Cpu className="w-5 h-5" /> },
         { name: "Launchpad", internalName: 'Launchpad', icon: <Rocket className="w-5 h-5" /> },
         { name: "NFT Market", internalName: 'NFT Market', icon: <Gamepad2 className="w-5 h-5" /> },
-        { name: "Academy", internalName: 'Academy', icon: <GraduationCap className="w-5 h-5" />, isActive: true },
+        { name: t('common.academy'), internalName: 'Academy', icon: <GraduationCap className="w-5 h-5" />, isActive: true },
       ]
     },
     {
@@ -2810,16 +3009,16 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
   }, []);
 
   return (
-    <div className="flex flex-col gap-8 pb-24">
+    <div className="flex flex-col gap-8 pb-28">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold text-gold-gradient">{t('more.title') || 'More Services'}</h1>
+        <h1 className="font-display text-2xl font-bold text-gold-gradient">{t('more.title') || 'More Services'}</h1>
         <p className="text-gray-400 text-sm">{t('more.description') || 'Explore the Athena ecosystem'}</p>
       </header>
 
       {sections.map((section, idx) => (
-        <div key={idx} className="flex flex-col gap-4">
-          <h3 className="text-gray-500 text-[10px] uppercase font-bold tracking-widest ml-2">{section.title}</h3>
-          <div className="grid grid-cols-4 gap-3">
+        <div key={idx} className="flex flex-col gap-3.5">
+          <h3 className="text-gray-400 text-[11px] uppercase font-semibold tracking-[0.16em] ml-1">{section.title}</h3>
+          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-3">
             {section.items.map((item, itemIdx) => (
               <div 
                 key={itemIdx} 
@@ -2843,26 +3042,29 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
                     if (item.gameType === 'scratch') setShowScratch(true);
                   }
                 }}
-                className={`flex flex-col items-center gap-2 p-3 rounded-2xl bg-white/5 border border-white/5 relative group cursor-pointer ${(item.isInstall || item.isGame || item.isActive) ? '' : 'opacity-60 grayscale'} ${(item as any).isPaused ? 'opacity-40 grayscale cursor-not-allowed' : ''}`}
+                className={`obsidian-surface flex flex-col items-center justify-center gap-2.5 p-4 rounded-2xl border transition-all relative group min-h-[104px] ${
+                  (item as any).isPaused
+                    ? 'border-white/5 opacity-45 grayscale cursor-not-allowed'
+                    : (item.isInstall || item.isGame || item.isActive)
+                      ? 'border-white/10 hover:border-gold/40 cursor-pointer'
+                      : 'border-white/5 opacity-55 grayscale cursor-pointer'
+                }`}
               >
-                <div className={`w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center ${(item.isInstall || item.isGame || item.isActive) ? ((item as any).isPaused ? 'text-gray-500' : 'text-gold') : 'text-gray-400'}`}>
+                <div className={`w-11 h-11 rounded-xl flex items-center justify-center border ${
+                  (item.isInstall || item.isGame || item.isActive)
+                    ? ((item as any).isPaused ? 'bg-white/5 border-white/10 text-gray-500' : 'bg-gold/10 border-gold/20 text-gold')
+                    : 'bg-white/5 border-white/10 text-gray-400'
+                }`}>
                   {item.icon}
                 </div>
-                <span className={`text-[10px] text-center font-medium leading-tight ${(item.isInstall || item.isGame || item.isActive) ? ((item as any).isPaused ? 'text-gray-500' : 'text-white') : 'text-gray-500'}`}>{item.name}</span>
+                <span className={`text-[11px] text-center font-semibold leading-tight ${(item.isInstall || item.isGame || item.isActive) ? ((item as any).isPaused ? 'text-gray-500' : 'text-white') : 'text-gray-400'}`}>
+                  {item.name}
+                </span>
                 {(item as any).isPaused && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-2xl">
-                    <span className="text-[8px] font-black text-red-500 uppercase tracking-tighter bg-black/60 px-2 py-0.5 rounded border border-red-500/30">PAUSED</span>
-                  </div>
+                  <span className="text-[9px] font-bold text-red-400 uppercase tracking-wider">{t('more.paused')}</span>
                 )}
                 {(!item.isInstall && !item.isGame && !item.isActive) && (
-                  <>
-                    <div className="absolute top-2 right-2 px-1.5 py-0.5 bg-gold/10 rounded-md border border-gold/20">
-                      <span className="text-[6px] font-bold text-gold uppercase tracking-tighter">Soon</span>
-                    </div>
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity">
-                      <span className="text-[8px] font-bold text-gold uppercase tracking-tighter">Soon</span>
-                    </div>
-                  </>
+                  <span className="text-[9px] font-semibold text-gold/75 uppercase tracking-wider">{t('common.comingSoon')}</span>
                 )}
               </div>
             ))}
@@ -2870,13 +3072,13 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
         </div>
       ))}
 
-      <div className="px-2 mt-4">
+      <div className="mt-2">
         <button 
           onClick={onLogout}
-          className="w-full py-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 font-bold flex items-center justify-center gap-3 hover:bg-red-500/20 transition-all active:scale-[0.98]"
+          className="w-full min-h-[48px] py-3.5 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-400 font-bold flex items-center justify-center gap-2.5 hover:bg-red-500/20 transition-all active:scale-[0.98] cursor-pointer"
         >
           <Icon name="x" className="w-5 h-5" />
-          Logout Account
+          {t('common.logout')}
         </button>
       </div>
 
@@ -2981,8 +3183,8 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
             className="bg-[#1a1d23] border border-white/10 rounded-3xl p-6 w-full max-w-sm flex flex-col gap-6"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-white">Install Athena App</h2>
-              <button onClick={() => setShowInstallGuide(false)} className="text-gray-400 hover:text-white">
+              <h2 className="text-xl font-bold text-white">{t('dashboard.installApp')}</h2>
+              <button onClick={() => setShowInstallGuide(false)} className="text-gray-400 hover:text-white min-w-[44px] min-h-[44px] flex items-center justify-center">
                 <Icon name="x" className="w-6 h-6" />
               </button>
             </div>
@@ -3029,7 +3231,7 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
               onClick={() => setShowInstallGuide(false)}
               className="w-full bg-gold text-black font-bold py-3 rounded-xl hover:brightness-110 transition-all"
             >
-              Got it!
+              {t('more.gotIt')}
             </button>
           </motion.div>
         </div>
@@ -3044,8 +3246,8 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
             <HelpCircle className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-sm font-bold">Support Center</h4>
-            <p className="text-[10px] text-gray-500">Need help? We're here 24/7</p>
+            <h4 className="text-sm font-bold">{t('more.supportCenter')}</h4>
+            <p className="text-[10px] text-gray-500">{t('more.supportDesc')}</p>
           </div>
         </div>
         <ChevronRight className="w-5 h-5 text-gray-600 group-hover:text-gold transition-colors" />
@@ -3104,7 +3306,16 @@ export default function App() {
     is_eligible: boolean;
   }>({ completed_question_ids: [], total_score: 0, is_eligible: false });
   const [referralStats, setReferralStats] = useState<any>(null);
+  const [userPoints, setUserPoints] = useState<number>(0);
+  const [lastPointsCollectedAt, setLastPointsCollectedAt] = useState<string | null>(null);
+  const [isWaitingForPointsAd, setIsWaitingForPointsAd] = useState(false);
+  const [isCollectingPoints, setIsCollectingPoints] = useState(false);
+  const [pointsMessage, setPointsMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+  const isWaitingForPointsAdRef = useRef(false);
+  const pointsAdClickTimeRef = useRef<number | null>(null);
+  const pointsAdTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [userProfile, setUserProfile] = useState<any>(null);
+  const [showDailyAd, setShowDailyAd] = useState(true);
 
   useEffect(() => {
     // Capture referral code from URL
@@ -3120,28 +3331,43 @@ export default function App() {
 
   useEffect(() => {
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && isWaitingForAd && adClickTime) {
-        const now = Date.now();
-        const elapsed = now - adClickTime;
-        
-        // Use a slightly more lenient check (3s instead of 4s) or just start if they come back
+      if (
+        document.visibilityState === 'visible' &&
+        isWaitingForPointsAdRef.current &&
+        pointsAdClickTimeRef.current
+      ) {
+        const elapsed = Date.now() - pointsAdClickTimeRef.current;
+
         if (elapsed >= 3000) {
-          setIsWaitingForAd(false);
-          setAdClickTime(null);
-          setMiningMessage(null);
-          executeStartMining();
+          if (pointsAdTimeoutRef.current) {
+            clearTimeout(pointsAdTimeoutRef.current);
+            pointsAdTimeoutRef.current = null;
+          }
+          isWaitingForPointsAdRef.current = false;
+          pointsAdClickTimeRef.current = null;
+          setIsWaitingForPointsAd(false);
+          executeCollectPoints();
         } else {
-          setMiningMessage({ type: 'error', text: 'Please watch the ad for a moment to start mining.' });
-          // Still allow them to try again immediately
-          setIsWaitingForAd(false);
-          setAdClickTime(null);
+          if (pointsAdTimeoutRef.current) {
+            clearTimeout(pointsAdTimeoutRef.current);
+            pointsAdTimeoutRef.current = null;
+          }
+          isWaitingForPointsAdRef.current = false;
+          pointsAdClickTimeRef.current = null;
+          setIsWaitingForPointsAd(false);
+          setPointsMessage({ type: 'error', text: 'Please watch the ad for a moment to collect 10 points.' });
         }
       }
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [isWaitingForAd, adClickTime]);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (pointsAdTimeoutRef.current) {
+        clearTimeout(pointsAdTimeoutRef.current);
+      }
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     // Check active session
@@ -3323,6 +3549,11 @@ export default function App() {
         }
         setUserAssets(assets);
       }
+
+      // 3. Load Points balance and hourly cooldown
+      const ptsState = await fetchUserPoints(user.id);
+      setUserPoints(ptsState.points);
+      setLastPointsCollectedAt(ptsState.lastCollectedAt);
     } catch (err) {
       console.error('Unexpected error loading user data:', err);
       // Don't clear userAssets here to prevent accidental resets on next update
@@ -3335,6 +3566,8 @@ export default function App() {
     
     if (!user) {
       setUserAssets({});
+      setUserPoints(0);
+      setLastPointsCollectedAt(null);
       setMigrationStatus(false);
       setStreakCount(0);
       setLastStreakDate(null);
@@ -3656,178 +3889,236 @@ export default function App() {
     );
   }
 
+  const dailyAdOverlay = (
+    <AnimatePresence>
+      {showDailyAd && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[500] w-full h-[100dvh] bg-black overflow-hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('ad.dailySponsor')}
+        >
+          <img
+            src={DAILY_INTERSTITIAL_IMAGE_URL}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-45 pointer-events-none"
+            referrerPolicy="no-referrer"
+          />
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowDailyAd(false);
+            }}
+            aria-label={t('ad.closeAd')}
+            className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 z-20 min-w-[44px] min-h-[44px] rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-sm border border-white/30 text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          <a
+            href={DAILY_INTERSTITIAL_LINK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative z-10 block w-full h-full"
+          >
+            <img
+              src={DAILY_INTERSTITIAL_IMAGE_URL}
+              alt={t('ad.dailySponsor')}
+              className="w-full h-full object-contain object-center block"
+              referrerPolicy="no-referrer"
+            />
+          </a>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
   if (!user || authMode === 'update-password') {
     return (
-      <div className="min-h-screen bg-[#0b0e14] text-white max-w-md mx-auto relative overflow-hidden flex flex-col items-center justify-center px-8">
-        <div className="fixed top-[-10%] left-[-20%] w-[80%] h-[40%] bg-gold/5 rounded-full blur-[120px] pointer-events-none" />
-        <div className="fixed bottom-[-10%] right-[-20%] w-[80%] h-[40%] bg-gold/5 rounded-full blur-[120px] pointer-events-none" />
-        
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full flex flex-col items-center gap-8"
-        >
-          <div className="flex flex-col items-center gap-4">
-            <motion.div 
-              animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-              className="w-24 h-24 rounded-full border-2 border-gold/20 flex items-center justify-center relative"
-            >
-              <div className="absolute inset-0 rounded-full border-t-2 border-gold animate-spin" />
-              <div className="w-16 h-16 rounded-full bg-gold-gradient flex items-center justify-center text-black shadow-2xl shadow-gold/40 overflow-hidden">
+      <>
+        {dailyAdOverlay}
+        <div className="min-h-screen bg-[#07090E] text-white relative overflow-hidden flex items-center justify-center px-5 py-10">
+          <img
+            src={heroVaultImg}
+            alt=""
+            aria-hidden="true"
+            className="fixed inset-0 w-full h-full object-cover opacity-25 pointer-events-none"
+            referrerPolicy="no-referrer"
+          />
+          <div className="fixed inset-0 bg-gradient-to-b from-[#07090E]/85 via-[#07090E]/80 to-[#07090E] pointer-events-none" />
+          
+          <motion.div 
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
+          >
+            <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-start gap-5">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-gold/40 p-1.5 shadow-[0_0_40px_rgba(232,193,90,0.2)] bg-[#0D1119]">
                 <img 
-                  src="https://ik.imagekit.io/7e0zp2ext/GLD.png?updatedAt=1772483693392" 
-                  alt="Athena Logo" 
-                  className="w-full h-full object-cover"
+                  src={APP_LOGO_URL} 
+                  alt={t('common.athenaChain')} 
+                  className="w-full h-full object-cover rounded-full"
                   referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = goldEmblemImg;
+                  }}
                 />
               </div>
-            </motion.div>
-            <div className="text-center">
-              <h1 className="text-3xl font-bold text-gold-gradient">Athena Chain</h1>
-              <p className="text-gray-400 text-sm mt-2">The Future of Digital Gold</p>
-            </div>
-          </div>
-
-          <form onSubmit={handleAuth} className="w-full glass rounded-3xl p-6 flex flex-col gap-4 border-white/5">
-            <h2 className="text-xl font-bold text-center mb-2">
-              {authMode === 'login' ? 'Welcome Back' : 
-               authMode === 'signup' ? 'Create Account' : 
-               authMode === 'forgot-password' ? 'Reset Password' : 'New Password'}
-            </h2>
-            
-            {authMessage && (
-              <div className={`p-3 rounded-xl text-xs font-medium text-center ${
-                authMessage.type === 'success' ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
-              }`}>
-                {authMessage.text}
+              <div>
+                <h1 className="font-display text-4xl sm:text-5xl font-bold text-gold-gradient tracking-tight">
+                  {t('common.athenaChain')}
+                </h1>
+                <p className="text-gray-300 text-base sm:text-lg mt-2 max-w-md">
+                  {t('auth.tagline')}
+                </p>
               </div>
-            )}
-
-            <div className="flex flex-col gap-3">
-              {authMode !== 'update-password' && (
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase font-bold text-gray-500 ml-1">Email Address</label>
-                  <input 
-                    type="email" 
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@example.com"
-                    required
-                    className="bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-gold/50 transition-colors"
-                  />
-                </div>
-              )}
-              {authMode === 'update-password' && (
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase font-bold text-gray-500 ml-1">New Password</label>
-                  <input 
-                    type="password" 
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="••••••••"
-                    required
-                    className="bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-gold/50 transition-colors"
-                  />
-                </div>
-              )}
-              {authMode !== 'forgot-password' && authMode !== 'update-password' && (
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase font-bold text-gray-500 ml-1">Password</label>
-                  <input 
-                    type="password" 
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    required
-                    className="bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-gold/50 transition-colors"
-                  />
-                </div>
-              )}
-              {authMode === 'signup' && (
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase font-bold text-gray-500 ml-1">Referral Code (Optional)</label>
-                  <input 
-                    type="text" 
-                    placeholder="ATH-XXXX"
-                    className="bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-gold/50 transition-colors"
-                  />
-                </div>
-              )}
-              {authMode === 'login' && (
-                <button 
-                  type="button" 
-                  onClick={() => {
-                    console.log('Forgot password clicked');
-                    setAuthMode('forgot-password');
-                    setAuthMessage(null);
-                  }}
-                  className="text-gold text-xs font-medium self-end hover:brightness-110 transition-all py-1 px-2 -mr-2 relative z-20 cursor-pointer"
-                >
-                  Forgot Password?
-                </button>
-              )}
             </div>
 
-            <button 
-              type="submit"
-              disabled={isProcessing}
-              className="w-full bg-gold-gradient text-black font-extrabold py-4 rounded-xl gold-glow hover:brightness-110 active:scale-[0.98] transition-all mt-2 flex items-center justify-center gap-2"
-            >
-              {isProcessing ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                authMode === 'login' ? 'SIGN IN' : 
-                authMode === 'signup' ? 'CREATE ACCOUNT' : 
-                authMode === 'forgot-password' ? 'SEND RESET LINK' : 'UPDATE PASSWORD'
+            <form onSubmit={handleAuth} className="lg:col-span-6 w-full max-w-md mx-auto obsidian-surface rounded-3xl p-6 sm:p-7 flex flex-col gap-4 border border-white/10 shadow-2xl">
+              <h2 className="font-display text-xl font-bold text-center mb-1">
+                {authMode === 'login' ? t('auth.welcomeBack') : 
+                 authMode === 'signup' ? t('auth.createAccount') : 
+                 authMode === 'forgot-password' ? t('auth.resetPassword') : t('auth.newPassword')}
+              </h2>
+              
+              {authMessage && (
+                <div className={`p-3 rounded-xl text-xs font-medium text-center ${
+                  authMessage.type === 'success' ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
+                }`}>
+                  {authMessage.text}
+                </div>
               )}
-            </button>
 
-            <div className="flex items-center gap-4 my-2">
-              <div className="flex-1 h-[1px] bg-white/10" />
-              <span className="text-[10px] text-gray-500 font-bold uppercase">OR</span>
-              <div className="flex-1 h-[1px] bg-white/10" />
-            </div>
+              <div className="flex flex-col gap-3">
+                {authMode !== 'update-password' && (
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] uppercase font-bold text-gray-500 ms-1">{t('auth.emailAddress')}</label>
+                    <input 
+                      type="email" 
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@example.com"
+                      required
+                      className="bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-gold/50 transition-colors"
+                    />
+                  </div>
+                )}
+                {authMode === 'update-password' && (
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] uppercase font-bold text-gray-500 ms-1">{t('auth.newPassword')}</label>
+                    <input 
+                      type="password" 
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="••••••••"
+                      required
+                      className="bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-gold/50 transition-colors"
+                    />
+                  </div>
+                )}
+                {authMode !== 'forgot-password' && authMode !== 'update-password' && (
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] uppercase font-bold text-gray-500 ms-1">{t('auth.password')}</label>
+                    <input 
+                      type="password" 
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      required
+                      className="bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-gold/50 transition-colors"
+                    />
+                  </div>
+                )}
+                {authMode === 'signup' && (
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] uppercase font-bold text-gray-500 ms-1">{t('auth.referralOptional')}</label>
+                    <input 
+                      type="text" 
+                      placeholder="ATH-XXXX"
+                      className="bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-gold/50 transition-colors"
+                    />
+                  </div>
+                )}
+                {authMode === 'login' && (
+                  <button 
+                    type="button" 
+                    onClick={() => {
+                      setAuthMode('forgot-password');
+                      setAuthMessage(null);
+                    }}
+                    className="text-gold text-xs font-medium self-end hover:brightness-110 transition-all py-1 px-2 -me-2 relative z-20 cursor-pointer"
+                  >
+                    {t('auth.forgotPassword')}
+                  </button>
+                )}
+              </div>
 
-            <button type="button" className="w-full bg-white/5 border border-white/10 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-3 hover:bg-white/10 transition-all">
-              <img src="https://www.google.com/favicon.ico" className="w-4 h-4 grayscale brightness-200" alt="Google" />
-              Continue with Google
-            </button>
+              <button 
+                type="submit"
+                disabled={isProcessing}
+                className="w-full bg-gold-gradient text-black font-extrabold py-4 rounded-xl gold-glow hover:brightness-110 active:scale-[0.98] transition-all mt-2 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {isProcessing ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  authMode === 'login' ? t('auth.signIn') : 
+                  authMode === 'signup' ? t('auth.createAccountBtn') : 
+                  authMode === 'forgot-password' ? t('auth.sendResetLink') : t('auth.updatePassword')
+                )}
+              </button>
 
-            <p className="text-center text-xs text-gray-500 mt-2">
-              {(authMode === 'forgot-password' || authMode === 'update-password') ? (
-                <button 
-                  type="button"
-                  onClick={() => {
-                    if (authMode === 'update-password') {
-                      supabase.auth.signOut();
-                    }
-                    setAuthMode('login');
-                    setAuthMessage(null);
-                  }}
-                  className="text-gold font-bold hover:underline py-2 px-4 cursor-pointer relative z-20"
-                >
-                  Back to Login
-                </button>
-              ) : (
-                <>
-                  {authMode === 'login' ? "Don't have an account?" : "Already have an account?"}{' '}
+              <div className="flex items-center gap-4 my-2">
+                <div className="flex-1 h-[1px] bg-white/10" />
+                <span className="text-[10px] text-gray-500 font-bold uppercase">{t('auth.or')}</span>
+                <div className="flex-1 h-[1px] bg-white/10" />
+              </div>
+
+              <button type="button" className="w-full bg-white/5 border border-white/10 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-3 hover:bg-white/10 transition-all">
+                <img src="https://www.google.com/favicon.ico" className="w-4 h-4 grayscale brightness-200" alt="Google" />
+                {t('auth.continueGoogle')}
+              </button>
+
+              <p className="text-center text-xs text-gray-500 mt-2">
+                {(authMode === 'forgot-password' || authMode === 'update-password') ? (
                   <button 
                     type="button"
                     onClick={() => {
-                      setAuthMode(authMode === 'login' ? 'signup' : 'login');
+                      if (authMode === 'update-password') {
+                        supabase.auth.signOut();
+                      }
+                      setAuthMode('login');
                       setAuthMessage(null);
                     }}
                     className="text-gold font-bold hover:underline py-2 px-4 cursor-pointer relative z-20"
                   >
-                    {authMode === 'login' ? 'Sign Up' : 'Login'}
+                    {t('auth.backToLogin')}
                   </button>
-                </>
-              )}
-            </p>
-          </form>
-        </motion.div>
-      </div>
+                ) : (
+                  <>
+                    {authMode === 'login' ? t('auth.noAccount') : t('auth.hasAccount')}{' '}
+                    <button 
+                      type="button"
+                      onClick={() => {
+                        setAuthMode(authMode === 'login' ? 'signup' : 'login');
+                        setAuthMessage(null);
+                      }}
+                      className="text-gold font-bold hover:underline py-2 px-4 cursor-pointer relative z-20"
+                    >
+                      {authMode === 'login' ? t('auth.signUp') : t('auth.login')}
+                    </button>
+                  </>
+                )}
+              </p>
+            </form>
+          </motion.div>
+        </div>
+      </>
     );
   }
 
@@ -3878,43 +4169,62 @@ export default function App() {
   };
 
   const handleStartMining = () => {
+    // Mining is restricted
+    return;
+  };
+
+  const handleCollectPoints = () => {
     if (!user) return;
-    
-    // Check if they are already in waiting state to prevent multiple windows
-    if (isWaitingForAd) return;
+    if (isWaitingForPointsAdRef.current || isCollectingPoints) return;
+
+    if (lastPointsCollectedAt) {
+      const elapsed = Date.now() - new Date(lastPointsCollectedAt).getTime();
+      if (elapsed < 3600 * 1000) {
+        const remainingMinutes = Math.ceil((3600 * 1000 - elapsed) / 60000);
+        setPointsMessage({
+          type: 'error',
+          text: `You can collect 10 points once per hour. Please wait ${remainingMinutes} minute(s).`
+        });
+        return;
+      }
+    }
 
     const adUrl = "https://www.profitablecpmratenetwork.com/iefjy68tq?key=8a88eabcfabfca1a7fadd4a9fb46a455";
-    setAdClickTime(Date.now());
-    setIsWaitingForAd(true);
-    setMiningMessage({ type: 'success', text: 'Opening ad... Please wait 4 seconds to start mining.' });
-    
+    pointsAdClickTimeRef.current = Date.now();
+    isWaitingForPointsAdRef.current = true;
+    setIsWaitingForPointsAd(true);
+    setPointsMessage({ type: 'success', text: 'Opening ad... Please wait a moment to collect 10 points.' });
+
     window.open(adUrl, '_blank');
 
-    // AUTO-START FALLBACK: If they don't leave the tab or visibility event fails
-    // We try to start mining automatically after 5 seconds anyway to ensure it "works"
-    setTimeout(() => {
-      if (isWaitingForAd) {
-        setIsWaitingForAd(false);
-        setAdClickTime(null);
-        setMiningMessage(null);
-        executeStartMining();
+    // Fallback in case tab stays focused or visibility event doesn't fire
+    pointsAdTimeoutRef.current = setTimeout(() => {
+      if (isWaitingForPointsAdRef.current) {
+        isWaitingForPointsAdRef.current = false;
+        pointsAdClickTimeRef.current = null;
+        setIsWaitingForPointsAd(false);
+        executeCollectPoints();
       }
     }, 6000);
   };
 
-  const executeStartMining = async () => {
+  const executeCollectPoints = async () => {
     if (!user) return;
-    const now = new Date().toISOString();
+    setIsCollectingPoints(true);
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ last_mining_time: now })
-        .eq('id', user.id);
-      
-      if (error) throw error;
-      setLastMiningTime(now);
+      const result = await collectHourlyPoints(user.id);
+      if (result.success) {
+        setUserPoints(result.points);
+        setLastPointsCollectedAt(result.lastCollectedAt || new Date().toISOString());
+        setPointsMessage({ type: 'success', text: '+10 Points collected!' });
+      } else {
+        setPointsMessage({ type: 'error', text: result.error || 'Wait 1 hour between collections' });
+      }
     } catch (err) {
-      console.error('Error starting mining:', err);
+      console.error('Error collecting points:', err);
+      setPointsMessage({ type: 'error', text: 'Failed to collect points. Please try again.' });
+    } finally {
+      setIsCollectingPoints(false);
     }
   };
 
@@ -3932,49 +4242,26 @@ export default function App() {
     if (isHourly && completedTasks.includes(taskId)) {
       const lastDone = localStorage.getItem(lastDoneKey);
       if (lastDone) {
-        const diff = Date.now() - parseInt(lastDone);
-        if (diff < 3600000) { // Less than 1 hour
-          const remainingMinutes = Math.ceil((3600000 - diff) / 60000);
-          alert(`Please wait ${remainingMinutes} more minutes before watching this ad again.`);
+        const diff = Date.now() - parseInt(lastDone, 10);
+        if (diff < 3600000) {
           return;
         }
       }
     }
 
     try {
-      // Safety check: Fetch latest balance from server to prevent overwriting with 0 if local state is stale
-      const { data: currentBalanceData, error: fetchError } = await supabase
-        .from('user_balances')
-        .select('amount')
-        .eq('user_id', user.id)
-        .eq('coin_symbol', 'GLD')
-        .single();
+      const pointsRes = await addUserPoints(user.id, reward, `Task: ${task?.title || 'Watch Ad'}`);
+      if (!pointsRes.success) throw new Error('Failed to credit task points');
 
-      if (fetchError && fetchError.code !== 'PGRST116') throw fetchError;
-
-      const currentGld = currentBalanceData?.amount || 0;
-      const newGld = currentGld + reward;
-      
       // Ensure unique IDs in completedTasks
       const newCompletedTasks = [...new Set([...completedTasks, taskId])];
 
-      // Update Supabase: Tasks, Balance
-      const [profileRes, balanceRes] = await Promise.all([
-        supabase
-          .from('profiles')
-          .update({ completed_tasks: newCompletedTasks })
-          .eq('id', user.id),
-        supabase
-          .from('user_balances')
-          .upsert({ 
-            user_id: user.id, 
-            coin_symbol: 'GLD', 
-            amount: newGld 
-          }, { onConflict: 'user_id,coin_symbol' })
-      ]);
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({ completed_tasks: newCompletedTasks })
+        .eq('id', user.id);
 
-      if (profileRes.error) throw profileRes.error;
-      if (balanceRes.error) throw balanceRes.error;
+      if (profileError) throw profileError;
 
       // Update local state
       if (isHourly) {
@@ -3982,10 +4269,7 @@ export default function App() {
       }
       
       setCompletedTasks(newCompletedTasks);
-      setUserAssets(prev => ({
-        ...prev,
-        'GLD': newGld
-      }));
+      setUserPoints(pointsRes.points);
     } catch (err) {
       console.error('Error completing task:', err);
     }
@@ -4347,6 +4631,13 @@ const renderContent = () => {
             onProfileClick={() => setActiveTab('more')}
             activeReferralsCount={referralStats?.user_active_count || 0}
             profile={userProfile}
+            userPoints={userPoints}
+            gldBalance={userAssets['GLD'] || 0}
+            lastPointsCollectedAt={lastPointsCollectedAt}
+            onCollectPoints={handleCollectPoints}
+            isWaitingForPointsAd={isWaitingForPointsAd}
+            isCollectingPoints={isCollectingPoints}
+            pointsMessage={pointsMessage}
           />
         );
       case 'wallet': 
@@ -4454,19 +4745,24 @@ const renderContent = () => {
             onProfileClick={() => setActiveTab('more')}
             activeReferralsCount={referralStats?.user_active_count || 0}
             profile={userProfile}
+            userPoints={userPoints}
+            gldBalance={userAssets['GLD'] || 0}
+            lastPointsCollectedAt={lastPointsCollectedAt}
+            onCollectPoints={handleCollectPoints}
+            isWaitingForPointsAd={isWaitingForPointsAd}
+            isCollectingPoints={isCollectingPoints}
+            pointsMessage={pointsMessage}
           />
         );
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0e14] text-white max-w-md mx-auto relative overflow-hidden flex flex-col">
-      {/* Background Glows */}
-      <div className="fixed top-[-10%] left-[-20%] w-[80%] h-[40%] bg-gold/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="fixed bottom-[-10%] right-[-20%] w-[80%] h-[40%] bg-gold/5 rounded-full blur-[120px] pointer-events-none" />
+    <div className="min-h-screen bg-[#07090E] text-white w-full max-w-md md:max-w-3xl lg:max-w-6xl mx-auto relative overflow-x-hidden flex flex-col">
+      {/* Subtle Ambient Vault Backdrop */}
+      <div className="fixed inset-x-0 top-0 h-80 bg-gradient-to-b from-gold/[0.05] to-transparent pointer-events-none" />
 
-
-      <main className="flex-1 px-5 pt-8 overflow-y-auto no-scrollbar">
+      <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 overflow-y-auto no-scrollbar">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
@@ -4725,43 +5021,44 @@ const renderContent = () => {
 
       {/* Bottom Navigation */}
       {!isBanned && (
-        <nav className="fixed bottom-0 left-0 right-0 max-w-md mx-auto glass border-t border-white/5 px-4 py-3 flex items-center justify-between z-50">
+        <nav className="fixed bottom-0 left-0 right-0 max-w-md md:max-w-2xl mx-auto bg-[#0B0F18]/92 backdrop-blur-xl border-t border-x border-white/10 md:rounded-t-2xl px-4 h-16 flex items-center justify-around z-50 shadow-[0_-10px_30px_rgba(0,0,0,0.6)]">
           <NavButton 
             active={activeTab === 'dashboard'} 
             onClick={() => setActiveTab('dashboard')} 
-            icon={<Icon name="layout-dashboard" className="w-6 h-6" />} 
+            icon={<Icon name="layout-dashboard" className="w-5 h-5" />} 
             label={t('common.dashboard')} 
           />
           <NavButton 
             active={activeTab === 'wallet'} 
             onClick={() => setActiveTab('wallet')} 
-            icon={<Icon name="wallet" className="w-6 h-6" />} 
+            icon={<Icon name="wallet" className="w-5 h-5" />} 
             label={t('common.wallet')} 
           />
           <NavButton 
             active={activeTab === 'tasks'} 
             onClick={() => setActiveTab('tasks')} 
-            icon={<Icon name="check-square" className="w-6 h-6" />} 
+            icon={<Icon name="check-square" className="w-5 h-5" />} 
             label={t('common.tasks')} 
           />
           <NavButton 
             active={activeTab === 'mainnet'} 
             onClick={() => setActiveTab('mainnet')} 
-            icon={<Icon name="rocket" className="w-6 h-6" />} 
+            icon={<Icon name="rocket" className="w-5 h-5" />} 
             label={t('common.mainnet')} 
           />
           <NavButton 
             active={activeTab === 'more'} 
             onClick={() => setActiveTab('more')} 
             icon={
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center overflow-hidden transition-all ${activeTab === 'more' ? 'bg-gold/20 border-gold' : 'bg-gold/10 border-gold/20'} border`}>
-                <Icon name="users" className={`w-4 h-4 ${activeTab === 'more' ? 'text-gold' : 'text-gold/70'}`} />
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center overflow-hidden transition-all ${activeTab === 'more' ? 'bg-gold/20 border-gold' : 'bg-gold/10 border-gold/25'} border`}>
+                <Icon name="users" className={`w-3.5 h-3.5 ${activeTab === 'more' ? 'text-gold' : 'text-gold/75'}`} />
               </div>
             } 
             label={t('common.profile')} 
           />
         </nav>
       )}
+      {dailyAdOverlay}
     </div>
   );
 }
@@ -5078,16 +5375,16 @@ interface NavButtonProps {
 const NavButton = ({ active, onClick, icon, label }: NavButtonProps) => (
   <button 
     onClick={onClick}
-    className={`flex flex-col items-center gap-1 transition-all duration-300 ${active ? 'text-gold' : 'text-gray-500'}`}
+    className={`min-h-[44px] min-w-[48px] px-2 flex flex-col items-center justify-center gap-0.5 transition-all duration-200 cursor-pointer relative ${active ? 'text-gold' : 'text-gray-400 hover:text-gray-200'}`}
   >
-    <div className={`p-1 rounded-xl transition-all ${active ? 'bg-gold/10' : ''}`}>
+    <div className={`p-1 rounded-lg transition-all ${active ? 'bg-gold/10' : ''}`}>
       {icon}
     </div>
-    <span className="text-[10px] font-bold uppercase tracking-tighter">{label}</span>
+    <span className="text-[10px] font-semibold tracking-tight leading-none">{label}</span>
     {active && (
       <motion.div 
         layoutId="nav-indicator"
-        className="w-1 h-1 bg-gold rounded-full"
+        className="w-4 h-0.5 bg-gold rounded-full mt-0.5"
       />
     )}
   </button>

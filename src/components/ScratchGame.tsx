@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { supabase } from '../lib/supabase';
+import { fetchUserPoints, addUserPoints } from '../lib/points';
 import { 
   X, 
   Sparkles, 
@@ -34,7 +35,7 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
   const [adMessage, setAdMessage] = useState<{ type: 'info' | 'error' | 'success', text: string } | null>(null);
 
   // User balance states (read from DB)
-  const [balances, setBalances] = useState({ gld: 0, pi: 0, scratchCount: 0 });
+  const [balances, setBalances] = useState({ points: 0, pi: 0, scratchCount: 0 });
   const [isLoadingUser, setIsLoadingUser] = useState(true);
   const [isSavingProgress, setIsSavingProgress] = useState(false);
 
@@ -85,13 +86,8 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
   const fetchUserData = async () => {
     setIsLoadingUser(true);
     try {
-      // 1. Fetch GLD
-      const { data: gldData } = await supabase
-        .from('user_balances')
-        .select('amount')
-        .eq('user_id', userId)
-        .eq('coin_symbol', 'GLD')
-        .maybeSingle();
+      // 1. Fetch Points
+      const pointsState = await fetchUserPoints(userId);
 
       // 2. Fetch PI
       const { data: piData } = await supabase
@@ -118,7 +114,7 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
         .maybeSingle();
 
       setBalances({
-        gld: gldData?.amount || 0,
+        points: pointsState.points || 0,
         pi: piData?.amount || 0,
         scratchCount: scratchData?.amount || 0
       });
@@ -153,8 +149,8 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
           
           // Generate card rewards to scratch
           const generatedCards = Array.from({ length: 3 }).map((_, idx) => {
-            // Gifts range randomly from 0.001 GLD to 0.1 GLD
-            const val = parseFloat((Math.random() * (0.1 - 0.001) + 0.001).toFixed(4));
+            // Gifts range randomly from 1 to 100 Points
+            const val = Math.floor(Math.random() * 100) + 1;
             return { id: idx + 1, value: val };
           });
           setCards(generatedCards);
@@ -422,7 +418,7 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
     
     // Safety check double invocation
     setGameState('REVEALED');
-    const wonGld = cards[selectedCardIdx].value;
+    const wonPoints = cards[selectedCardIdx].value;
     const nowEpoch = Math.floor(Date.now() / 1000);
     
     setIsSavingProgress(true);
@@ -430,16 +426,14 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
       const nextCount = balances.scratchCount + 1;
       const isPiMilestone = nextCount > 0 && nextCount % 100 === 0;
 
-      const updates = [
-        // Award GLD
-        supabase
-          .from('user_balances')
-          .upsert({
-            user_id: userId,
-            coin_symbol: 'GLD',
-            amount: parseFloat((balances.gld + wonGld).toFixed(4))
-          }, { onConflict: 'user_id,coin_symbol' }),
+      const pointsRes = await addUserPoints(
+        userId,
+        wonPoints,
+        `Scratch Card Game Reward (#${nextCount})`
+      );
+      if (!pointsRes.success) throw new Error('Failed saving points reward');
 
+      const updates = [
         // Record incremented scratch counter
         supabase
           .from('user_balances')
@@ -480,19 +474,9 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
       // Update local storage
       localStorage.setItem(`scratch_last_played_${userId}`, nowEpoch.toString());
 
-      // Safe secondary insert into transactions list
-      try {
-        await supabase.from('transactions').insert([
-          {
-            user_id: userId,
-            type: 'reward',
-            amount: wonGld,
-            asset_symbol: 'GLD',
-            description: `Scratch Card Game Reward (#${nextCount})`
-          }
-        ]);
-        
-        if (isPiMilestone) {
+      // Safe secondary insert into transactions list for PI milestone
+      if (isPiMilestone) {
+        try {
           await supabase.from('transactions').insert([
             {
               user_id: userId,
@@ -502,14 +486,14 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
               description: `Scratch 100 Cards Milestone Bonus`
             }
           ]);
+        } catch (txErr) {
+          console.warn("Transactions logging skipped: ", txErr);
         }
-      } catch (txErr) {
-        console.warn("Transactions logging skipped: ", txErr);
       }
 
       // Update local state is crucial
       setBalances({
-        gld: parseFloat((balances.gld + wonGld).toFixed(4)),
+        points: pointsRes.points,
         pi: isPiMilestone ? parseFloat((balances.pi + 1).toFixed(4)) : balances.pi,
         scratchCount: nextCount
       });
@@ -567,13 +551,13 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
 
             <h3 className="text-xl font-black text-white tracking-tight mb-2">Athena Card Arena</h3>
             <p className="text-xs text-gray-400 max-w-xs leading-relaxed mb-6">
-              Unlock a random premium reward ranging from <span className="text-gold font-bold">0.001 to 0.1 GLD</span>. Every card is a guaranteed win!
+              Unlock a random premium reward ranging from <span className="text-gold font-bold">1 to 100 Points</span>. Every card is a guaranteed win!
             </p>
 
             <div className="w-full bg-white/5 border border-white/5 rounded-2xl p-4 mb-6 flex flex-col gap-2.5 max-w-sm">
               <div className="flex justify-between items-center text-xs text-gray-400">
                 <span>Card Reward Scale:</span>
-                <span className="text-gold font-extrabold">0.001 - 0.1 GLD</span>
+                <span className="text-gold font-extrabold">1 - 100 Points</span>
               </div>
               <div className="flex justify-between items-center text-xs text-gray-400 border-t border-white/5 pt-2">
                 <span>Centenary PI Bonus:</span>
@@ -727,7 +711,7 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
                 </div>
                 <span className="text-[9px] uppercase font-bold text-[#caa43a] tracking-widest">ATHENA SECURE VOUCHER</span>
                 <span className="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-gold to-yellow-400 drop-shadow-md tracking-tight mt-1">
-                  +{cards[selectedCardIdx]?.value} GLD
+                  +{cards[selectedCardIdx]?.value} Points
                 </span>
                 <span className="text-[8px] text-gray-500 font-bold uppercase tracking-widest mt-1">Athena Central Ledger</span>
               </div>
@@ -792,9 +776,9 @@ export const ScratchGame: React.FC<ScratchGameProps> = ({ userId, onBalanceUpdat
                 <div className="w-full bg-[#141b2c] border border-gold/20 rounded-2xl p-4 mb-6 max-w-sm">
                   <span className="text-[9px] text-gray-500 block uppercase font-bold mb-0.5 tracking-wider">YOUR RETRIEVED GIFT:</span>
                   <div className="text-3xl font-black text-gold-gradient tracking-tight">
-                    +{cards[selectedCardIdx]?.value} GLD
+                    +{cards[selectedCardIdx]?.value} Points
                   </div>
-                  <span className="text-[9px] text-gray-400 block font-medium mt-1">Successfully added to Athena GLD user balance.</span>
+                  <span className="text-[9px] text-gray-400 block font-medium mt-1">Successfully added to your Points balance.</span>
 
                   {earnedPi && (
                     <motion.div 

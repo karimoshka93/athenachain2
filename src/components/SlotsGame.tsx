@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { supabase } from '../lib/supabase';
 import { Loader2, Trophy, Zap, AlertCircle, Play, X } from 'lucide-react';
+import { addUserPoints } from '../lib/points';
 
 interface SlotsGameProps {
   userId: string;
@@ -10,7 +11,7 @@ interface SlotsGameProps {
 }
 
 const SYMBOLS = [
-  { id: 'GLD', icon: '💰', color: '#FFD700', value: 0.01 },
+  { id: 'Points', icon: '⭐', color: '#FFD700', value: 10 },
   { id: 'PiNetwork', icon: 'π', color: '#6B21A8', value: 1 },
   { id: 'USDT', icon: '💵', color: '#26A17B', value: 0 },
   { id: 'XRP', icon: '✖️', color: '#23292F', value: 0 },
@@ -22,7 +23,7 @@ const SlotsGame: React.FC<SlotsGameProps> = ({ userId, onBalanceUpdate, onClose 
   const [isWaitingForAd, setIsWaitingForAd] = useState(false);
   const [adClickTime, setAdClickTime] = useState<number | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error' | 'info', text: string } | null>(null);
-  const [reels, setReels] = useState(['💰', '💰', '💰']);
+  const [reels, setReels] = useState(['⭐', '⭐', '⭐']);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
 
   useEffect(() => {
@@ -108,26 +109,36 @@ const SlotsGame: React.FC<SlotsGameProps> = ({ userId, onBalanceUpdate, onClose 
     try {
       // Logic for win
       const rand = Math.random();
-      let winSymbol = SYMBOLS[0]; // Default to GLD
+      let winSymbol = SYMBOLS[0]; // Default to Points
       
-      // Odds: 95% GLD (0.01), 5% PI (1)
+      // Odds: 95% Points (10), 5% PI (1)
       if (rand < 0.05) { 
         winSymbol = SYMBOLS[1]; // 5% PI
       } else { 
-        winSymbol = SYMBOLS[0]; // 95% GLD
+        winSymbol = SYMBOLS[0]; // 95% Points
       }
       
       const finalReels = [winSymbol.icon, winSymbol.icon, winSymbol.icon];
 
-      // Call Supabase
-      const { error } = await supabase.rpc('handle_slots_win', {
-        prize_val: winSymbol.value,
-        user_uuid: userId,
-        combo: finalReels.join('-'),
-        symbol: winSymbol.id === 'PiNetwork' ? 'PI' : winSymbol.id // Map to DB symbol
-      });
-
-      if (error) throw error;
+      if (winSymbol.id === 'PiNetwork') {
+        const { error } = await supabase.rpc('handle_slots_win', {
+          prize_val: winSymbol.value,
+          user_uuid: userId,
+          combo: finalReels.join('-'),
+          symbol: 'PI'
+        });
+        if (error) throw error;
+      } else {
+        const [{ success }, { error: profileError }] = await Promise.all([
+          addUserPoints(userId, winSymbol.value, 'Athena Slots'),
+          supabase
+            .from('profiles')
+            .update({ last_slots_spin: new Date().toISOString() })
+            .eq('id', userId)
+        ]);
+        if (!success) throw new Error('Failed to award points');
+        if (profileError) throw profileError;
+      }
 
       // Wait for animation
       setTimeout(() => {
@@ -143,7 +154,7 @@ const SlotsGame: React.FC<SlotsGameProps> = ({ userId, onBalanceUpdate, onClose 
 
     } catch (err: any) {
       clearInterval(spinInterval);
-      setReels(['💰', '💰', '💰']); // Reset to neutral state on error
+      setReels(['⭐', '⭐', '⭐']); // Reset to neutral state on error
       console.error('Slots error:', err);
       const errorMsg = err.message || 'Failed to spin. Please try again later.';
       setMessage({ type: 'error', text: errorMsg });
@@ -159,37 +170,39 @@ const SlotsGame: React.FC<SlotsGameProps> = ({ userId, onBalanceUpdate, onClose 
   };
 
   return (
-    <div className="flex flex-col items-center gap-8 w-full max-w-md mx-auto p-6 glass rounded-3xl relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-1 bg-gold-gradient opacity-50" />
+    <div className="flex flex-col items-center gap-7 w-full max-w-md mx-auto p-6 glass rounded-3xl relative overflow-hidden border border-gold/25">
+      <div className="absolute top-0 left-0 w-full h-1 bg-gold-gradient opacity-80" />
       
-      <div className="flex flex-col items-center gap-2 text-center relative w-full">
+      <div className="flex flex-col items-center gap-1.5 text-center relative w-full">
         {onClose && (
           <button 
             onClick={onClose}
-            className="absolute right-0 top-0 p-2 text-gray-400 hover:text-white transition-colors"
+            aria-label="Close slots"
+            className="absolute right-0 top-0 min-h-[44px] min-w-[44px] flex items-center justify-center text-gray-400 hover:text-white transition-colors rounded-xl hover:bg-white/5"
           >
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5" />
           </button>
         )}
-        <h2 className="text-2xl font-bold text-gold-gradient flex items-center gap-2">
-          <Trophy className="w-6 h-6 text-gold" />
+        <h2 className="text-2xl font-bold font-display text-gold-gradient flex items-center gap-2">
+          <Trophy className="w-5 h-5 text-gold" />
           Athena Slots
         </h2>
-        <p className="text-gray-400 text-xs uppercase tracking-widest">Match 3 symbols to win big</p>
+        <p className="text-gray-400 text-xs tracking-wide">Match 3 symbols to win Points or PI</p>
       </div>
 
       {/* Slot Machine Display */}
-      <div className="flex gap-4 p-6 bg-black/40 rounded-3xl border-4 border-gold/20 shadow-2xl relative">
+      <div className="flex gap-3.5 p-5 bg-gradient-to-b from-[#0b0e16] to-[#06080d] rounded-3xl border-2 border-gold/35 shadow-[0_20px_40px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(232,193,90,0.2)] relative">
         <div className="absolute -inset-1 bg-gold/5 blur-xl rounded-3xl pointer-events-none" />
         {reels.map((symbol, i) => (
           <motion.div
             key={i}
-            animate={isSpinning ? { y: [0, -20, 0] } : {}}
-            transition={{ duration: 0.1, repeat: Infinity }}
-            className="w-16 h-24 md:w-20 md:h-28 bg-[#1a1d23] rounded-xl border border-white/10 flex items-center justify-center text-4xl md:text-5xl shadow-inner relative overflow-hidden"
+            animate={isSpinning ? { y: [0, -16, 0] } : {}}
+            transition={{ duration: 0.12, repeat: Infinity }}
+            className="w-18 h-24 md:w-20 md:h-28 bg-gradient-to-b from-[#1a2030] via-[#121723] to-[#0b0e16] rounded-2xl border border-gold/20 flex items-center justify-center text-4xl md:text-5xl shadow-[inset_0_4px_12px_rgba(0,0,0,0.7)] relative overflow-hidden"
           >
-            <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/40 pointer-events-none" />
-            {symbol}
+            <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/50 pointer-events-none" />
+            <div className="absolute inset-x-0 top-1/2 h-px bg-gold/15 pointer-events-none" />
+            <span className="relative z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">{symbol}</span>
           </motion.div>
         ))}
       </div>
