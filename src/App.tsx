@@ -70,13 +70,12 @@ import SpinWheel from './components/SpinWheel';
 import SlotsGame from './components/SlotsGame';
 import SnakeGame from './components/SnakeGame';
 import ScratchGame from './components/ScratchGame';
+import TestnetPage from './components/TestnetPage';
 import heroVaultImg from './assets/images/athena_hero_vault_1794543262417.jpg';
 import goldEmblemImg from './assets/images/athena_gold_emblem_1794543263285.jpg';
 import restrictedCoreImg from './assets/images/athena_restricted_core_1794543263573.jpg';
 
 const APP_LOGO_URL = 'https://ik.imagekit.io/7e0zp2ext/GLD.png?updatedAt=1772483693392';
-const DAILY_INTERSTITIAL_IMAGE_URL = 'https://ik.imagekit.io/apttoornb3/1.png';
-const DAILY_INTERSTITIAL_LINK_URL = 'https://t.me/Millioonaire_bot';
 
 // --- Version Control (Force Reload) ---
 const APP_VERSION = '2026051206'; // Increment version to force cache bypass
@@ -234,7 +233,7 @@ const Icon = ({ name, className }: { name: string; className?: string }) => {
 };
 
 // --- Types ---
-type Tab = 'dashboard' | 'wallet' | 'tasks' | 'mainnet' | 'more' | 'profile' | 'academy' | 'settings' | 'referral' | 'mainnet-checklist' | 'reservation';
+type Tab = 'dashboard' | 'wallet' | 'tasks' | 'mainnet' | 'testnet' | 'more' | 'profile' | 'academy' | 'settings' | 'referral' | 'mainnet-checklist' | 'reservation';
 
 interface Coin {
   id: string;
@@ -289,14 +288,25 @@ const TASKS = [
     link: 'https://www.profitablecpmratenetwork.com/iefjy68tq?key=8a88eabcfabfca1a7fadd4a9fb46a455',
     frequency: 'Every 1 hour',
     isHourly: true,
+    cooldownMs: 3600000,
     isRed: true
+  },
+  {
+    id: 101,
+    title: 'Millioonaire Bot (Daily)',
+    reward: 7,
+    icon: <Icon name="send" className="w-5 h-5" />,
+    link: 'https://t.me/Millioonaire_bot',
+    frequency: 'Every 24 hours',
+    isDaily: true,
+    cooldownMs: 86400000
   },
 ];
 
 const MAINNET_STEPS = [
   { id: 1, title: 'Project Alpha Launch', status: 'completed', description: 'Initial release and core infrastructure setup.' },
-  { id: 2, title: 'User Migration Phase', status: 'active', description: 'Syncing legacy Digital Gold V1 assets to Athena Chain.' },
-  { id: 3, title: 'Athena Chain Testnet Deployment', status: 'pending', description: 'Public testnet for network stress testing.' },
+  { id: 2, title: 'User Migration Phase', status: 'completed', description: 'Syncing legacy Digital Gold V1 assets to Athena Chain.' },
+  { id: 3, title: 'Athena Chain Testnet Deployment', status: 'active', description: 'Public ATH-20 testnet for wallet creation, token transfers, and network stress testing.', isTestnet: true },
   { id: 4, title: 'KYC & Wallet Verification', status: 'locked', description: 'Identity verification for mainnet eligibility.' },
   { id: 5, title: 'Mainnet Official Launch & Exchange Listing', status: 'locked', description: 'Full network launch and trading on global exchanges.' },
 ];
@@ -1187,8 +1197,12 @@ const TasksTab = ({
   }, []);
 
   const formatCooldownTimer = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
     const s = seconds % 60;
+    if (h > 0) {
+      return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
@@ -1206,10 +1220,9 @@ const TasksTab = ({
     }
   };
 
-  const handleGo = (task: any) => {
-    window.open(task.link, '_blank');
-    if (!visitedTasks.includes(task.id)) {
-      setVisitedTasks(prev => [...prev, task.id]);
+  const handleMarkVisited = (taskId: number) => {
+    if (!visitedTasks.includes(taskId)) {
+      setVisitedTasks(prev => [...prev, taskId]);
     }
   };
 
@@ -1223,14 +1236,17 @@ const TasksTab = ({
       <div className="flex flex-col gap-3">
         {TASKS.map((task) => {
           let isCompleted = completedTasks.includes(task.id);
-          const isHourly = (task as any).isHourly;
+          const isHourly = !!(task as any).isHourly;
+          const isDaily = !!(task as any).isDaily;
+          const cooldownMs = (task as any).cooldownMs || (isHourly ? 3600000 : isDaily ? 86400000 : 0);
+          const isRecurring = cooldownMs > 0;
           let remainingSeconds = 0;
           
-          if (isHourly) {
+          if (isRecurring) {
             const lastDone = localStorage.getItem(`last_done_${task.id}`);
             const lastDoneMs = lastDone ? parseInt(lastDone, 10) : 0;
             if (lastDoneMs > 0 && !Number.isNaN(lastDoneMs)) {
-              const remainingMs = Math.max(0, 3600000 - (nowMs - lastDoneMs));
+              const remainingMs = Math.max(0, cooldownMs - (nowMs - lastDoneMs));
               remainingSeconds = Math.ceil(remainingMs / 1000);
             }
             if (isCompleted && remainingSeconds === 0) {
@@ -1240,8 +1256,13 @@ const TasksTab = ({
 
           const needsCode = !!(task as any).requiredCode;
           const isVisited = visitedTasks.includes(task.id);
-          const taskTitle = task.id === 8 ? t('tasks.watchAdTitle') : task.title;
-          const taskFreq = isHourly ? t('tasks.every1Hour') : task.frequency;
+          const taskTitle = task.id === 8 ? t('tasks.watchAdTitle') : task.id === 101 ? t('tasks.dailyBotTitle') : task.title;
+          const taskFreq = isHourly ? t('tasks.every1Hour') : isDaily ? t('tasks.every24Hours') : task.frequency;
+          const openLabel = isVisited
+            ? t('tasks.revisitBtn')
+            : task.id === 101
+              ? t('tasks.visitBotBtn')
+              : t('tasks.watchAdBtn');
 
           return (
             <div 
@@ -1269,7 +1290,7 @@ const TasksTab = ({
                 
                 {isCompleted ? (
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
-                    {isHourly && remainingSeconds > 0 ? (
+                    {isRecurring && remainingSeconds > 0 ? (
                       <div className="bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 px-3.5 py-2 rounded-xl flex items-center gap-2">
                         <Clock className="w-4 h-4 text-emerald-400 shrink-0" />
                         <span className="text-[11px] font-semibold uppercase tracking-wider">{t('tasks.nextIn')}</span>
@@ -1297,19 +1318,22 @@ const TasksTab = ({
                         disabled={completingTaskId === task.id}
                         className="min-h-[44px] bg-emerald-500 text-black px-4 py-2 rounded-xl text-xs font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer whitespace-nowrap"
                       >
-                        {completingTaskId === task.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t('tasks.claimRewardBtn')}
+                        {completingTaskId === task.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : `${t('tasks.claimBtn')} +${task.reward}`}
                       </button>
                     )}
-                    <button 
-                      onClick={() => handleGo(task)}
-                      className={`min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    <a 
+                      href={task.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => handleMarkVisited(task.id)}
+                      className={`min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap inline-flex items-center justify-center ${
                         !needsCode && isVisited
                           ? 'bg-white/10 text-gray-300 hover:bg-white/15'
                           : 'bg-gold-gradient text-black hover:brightness-110 shadow-lg shadow-gold/15'
                       }`}
                     >
-                      {needsCode ? 'Go' : (isVisited ? t('tasks.revisitBtn') : t('tasks.watchAdBtn'))}
-                    </button>
+                      {needsCode ? 'Go' : openLabel}
+                    </a>
                   </div>
                 )}
               </div>
@@ -1346,7 +1370,7 @@ const TasksTab = ({
   );
 };
 
-const MainnetTab = () => {
+const MainnetTab = ({ onOpenTestnet }: { onOpenTestnet: () => void }) => {
   const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-6 pb-24">
@@ -1356,34 +1380,57 @@ const MainnetTab = () => {
       </header>
 
       <div className="relative pl-8 flex flex-col gap-8 before:content-[''] before:absolute before:left-[15px] before:top-2 before:bottom-2 before:w-[2px] before:bg-white/10">
-        {MAINNET_STEPS.map((step) => (
-          <div key={step.id} className="relative">
-            {/* Step Indicator */}
-            <div className={`absolute -left-[25px] top-1 w-4 h-4 rounded-full border-2 z-10 ${
-              step.status === 'completed' ? 'bg-green-500 border-green-500' : 
-              step.status === 'active' ? 'bg-gold border-gold shadow-[0_0_10px_#FFD700]' : 
-              step.status === 'locked' ? 'bg-gray-800 border-gray-700' :
-              'bg-gray-700 border-gray-600'
-            }`} />
-            
-            <div className={`glass rounded-2xl p-5 transition-all ${step.status === 'active' ? 'border-gold/50 gold-glow' : ''}`}>
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  {step.status === 'locked' && <Lock className="w-3 h-3 text-gray-600" />}
-                  <h4 className={`font-bold text-sm ${step.status === 'locked' ? 'text-gray-600' : 'text-white'}`}>{step.title}</h4>
+        {MAINNET_STEPS.map((step) => {
+          const isTestnetStep = Boolean((step as any).isTestnet);
+          return (
+            <div key={step.id} className="relative">
+              {/* Step Indicator */}
+              <div className={`absolute -left-[25px] top-1 w-4 h-4 rounded-full border-2 z-10 ${
+                step.status === 'completed' ? 'bg-green-500 border-green-500' : 
+                step.status === 'active' ? 'bg-gold border-gold shadow-[0_0_10px_#FFD700]' : 
+                step.status === 'locked' ? 'bg-gray-800 border-gray-700' :
+                'bg-gray-700 border-gray-600'
+              }`} />
+              
+              <div
+                onClick={isTestnetStep ? onOpenTestnet : undefined}
+                className={`glass rounded-2xl p-5 transition-all ${
+                  step.status === 'active' ? 'border-gold/50 gold-glow' : ''
+                } ${isTestnetStep ? 'cursor-pointer hover:border-gold' : ''}`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    {step.status === 'locked' && <Lock className="w-3 h-3 text-gray-600" />}
+                    <h4 className={`font-bold text-sm ${step.status === 'locked' ? 'text-gray-600' : 'text-white'}`}>{step.title}</h4>
+                  </div>
+                  <span className={`text-[8px] uppercase font-bold px-2 py-1 rounded ${
+                    step.status === 'completed' ? 'bg-green-500/20 text-green-400' : 
+                    step.status === 'active' ? 'bg-gold/20 text-gold' : 
+                    'bg-white/5 text-gray-500'
+                  }`}>
+                    {step.status}
+                  </span>
                 </div>
-                <span className={`text-[8px] uppercase font-bold px-2 py-1 rounded ${
-                  step.status === 'completed' ? 'bg-green-500/20 text-green-400' : 
-                  step.status === 'active' ? 'bg-gold/20 text-gold animate-pulse' : 
-                  'bg-white/5 text-gray-500'
-                }`}>
-                  {step.status}
-                </span>
+                <p className={`text-xs leading-relaxed ${step.status === 'locked' ? 'text-gray-700' : 'text-gray-400'}`}>{step.description}</p>
+                {isTestnetStep && (
+                  <div className="mt-4">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenTestnet();
+                      }}
+                      className="min-h-[44px] px-4 py-2.5 rounded-xl bg-gold-gradient text-black font-bold text-xs flex items-center gap-2 hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+                    >
+                      <Rocket className="w-4 h-4" />
+                      <span>{t('testnet.openTestnetBtn') || 'Open ATH-20 Testnet'}</span>
+                    </button>
+                  </div>
+                )}
               </div>
-              <p className={`text-xs leading-relaxed ${step.status === 'locked' ? 'text-gray-700' : 'text-gray-400'}`}>{step.description}</p>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -2981,6 +3028,7 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
     {
       title: t('more.aiAndInnovation'),
       items: [
+        { name: t('testnet.shortLabel') || 'Testnet', internalName: 'Testnet', icon: <Rocket className="w-5 h-5 text-gold" />, isActive: true },
         { name: "AI Trading Bot", internalName: 'AI Trading Bot', icon: <Cpu className="w-5 h-5" /> },
         { name: "Launchpad", internalName: 'Launchpad', icon: <Rocket className="w-5 h-5" /> },
         { name: "NFT Market", internalName: 'NFT Market', icon: <Gamepad2 className="w-5 h-5" /> },
@@ -3030,6 +3078,7 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
                   if (item.internalName === 'Academy') onKYCClick('academy');
                   if (item.internalName === 'Referral') onKYCClick('referral');
                   if (item.internalName === 'Mainnet Checklist') onKYCClick('mainnet-checklist');
+                  if (item.internalName === 'Testnet') onKYCClick('testnet');
                   if (item.isGame) {
                     if ((item as any).isPaused) {
                       alert("This game is temporarily paused for maintenance. Please check back later.");
@@ -3315,7 +3364,6 @@ export default function App() {
   const pointsAdClickTimeRef = useRef<number | null>(null);
   const pointsAdTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [userProfile, setUserProfile] = useState<any>(null);
-  const [showDailyAd, setShowDailyAd] = useState(true);
 
   useEffect(() => {
     // Capture referral code from URL
@@ -3889,61 +3937,9 @@ export default function App() {
     );
   }
 
-  const dailyAdOverlay = (
-    <AnimatePresence>
-      {showDailyAd && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[500] w-full h-[100dvh] bg-black overflow-hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('ad.dailySponsor')}
-        >
-          <img
-            src={DAILY_INTERSTITIAL_IMAGE_URL}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-45 pointer-events-none"
-            referrerPolicy="no-referrer"
-          />
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowDailyAd(false);
-            }}
-            aria-label={t('ad.closeAd')}
-            className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 z-20 min-w-[44px] min-h-[44px] rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-sm border border-white/30 text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
-          >
-            <X className="w-6 h-6" />
-          </button>
-
-          <a
-            href={DAILY_INTERSTITIAL_LINK_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative z-10 block w-full h-full"
-          >
-            <img
-              src={DAILY_INTERSTITIAL_IMAGE_URL}
-              alt={t('ad.dailySponsor')}
-              className="w-full h-full object-contain object-center block"
-              referrerPolicy="no-referrer"
-            />
-          </a>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-
   if (!user || authMode === 'update-password') {
     return (
-      <>
-        {dailyAdOverlay}
-        <div className="min-h-screen bg-[#07090E] text-white relative overflow-hidden flex items-center justify-center px-5 py-10">
+      <div className="min-h-screen bg-[#07090E] text-white relative overflow-hidden flex items-center justify-center px-5 py-10">
           <img
             src={heroVaultImg}
             alt=""
@@ -4117,8 +4113,7 @@ export default function App() {
               </p>
             </form>
           </motion.div>
-        </div>
-      </>
+      </div>
     );
   }
 
@@ -4230,27 +4225,28 @@ export default function App() {
 
   const handleCompleteTask = async (taskId: number, reward: number) => {
     const task = TASKS.find(t => t.id === taskId);
-    const isHourly = (task as any)?.isHourly;
+    const cooldownMs = (task as any)?.cooldownMs || ((task as any)?.isHourly ? 3600000 : (task as any)?.isDaily ? 86400000 : 0);
+    const isRecurring = cooldownMs > 0;
     const lastDoneKey = `last_done_${taskId}`;
     
     if (!user) return;
     
-    // Check if task is already completed (and not hourly)
-    if (completedTasks.includes(taskId) && !isHourly) return;
+    // Check if task is already completed (and not recurring)
+    if (completedTasks.includes(taskId) && !isRecurring) return;
     
-    // For hourly tasks, check the 1-hour window
-    if (isHourly && completedTasks.includes(taskId)) {
+    // For hourly/daily recurring tasks, check the cooldown window
+    if (isRecurring && completedTasks.includes(taskId)) {
       const lastDone = localStorage.getItem(lastDoneKey);
       if (lastDone) {
         const diff = Date.now() - parseInt(lastDone, 10);
-        if (diff < 3600000) {
+        if (diff < cooldownMs) {
           return;
         }
       }
     }
 
     try {
-      const pointsRes = await addUserPoints(user.id, reward, `Task: ${task?.title || 'Watch Ad'}`);
+      const pointsRes = await addUserPoints(user.id, reward, `Task: ${task?.title || 'Task Reward'}`);
       if (!pointsRes.success) throw new Error('Failed to credit task points');
 
       // Ensure unique IDs in completedTasks
@@ -4264,7 +4260,7 @@ export default function App() {
       if (profileError) throw profileError;
 
       // Update local state
-      if (isHourly) {
+      if (isRecurring) {
         localStorage.setItem(lastDoneKey, Date.now().toString());
       }
       
@@ -4533,7 +4529,7 @@ export default function App() {
       },
       { id: 6, title: t('checklist.step5'), status: 'soon', description: t('common.comingSoon'), action: () => {} },
       { id: 7, title: t('checklist.step6'), status: 'soon', description: t('common.comingSoon'), action: () => {} },
-      { id: 8, title: t('checklist.step7'), status: 'soon', description: t('common.comingSoon'), action: () => {} },
+      { id: 8, title: t('checklist.step7'), status: 'pending', description: t('testnet.standardLabel') || 'ATH-20', action: () => setActiveTab('testnet') },
       { id: 9, title: t('checklist.step8'), status: 'soon', description: t('common.comingSoon'), action: () => {} },
     ];
 
@@ -4730,8 +4726,9 @@ const renderContent = () => {
             username={profileUsername}
           />
         );
-      case 'mainnet': return <MainnetTab />;
-      case 'more': return <MoreTab userId={user?.id || ''} onBalanceUpdate={loadUserData} onLogout={handleLogout} onKYCClick={(tab?: string) => setActiveTab(tab === 'academy' ? 'academy' : tab === 'profile' ? 'profile' : tab === 'settings' ? 'settings' : tab === 'referral' ? 'referral' : tab === 'mainnet-checklist' ? 'mainnet-checklist' : 'kyc')} />;
+      case 'mainnet': return <MainnetTab onOpenTestnet={() => setActiveTab('testnet')} />;
+      case 'testnet': return <TestnetPage user={user!} onBack={() => setActiveTab('mainnet')} />;
+      case 'more': return <MoreTab userId={user?.id || ''} onBalanceUpdate={loadUserData} onLogout={handleLogout} onKYCClick={(tab?: string) => setActiveTab(tab === 'academy' ? 'academy' : tab === 'profile' ? 'profile' : tab === 'settings' ? 'settings' : tab === 'referral' ? 'referral' : tab === 'mainnet-checklist' ? 'mainnet-checklist' : tab === 'testnet' ? 'testnet' : 'kyc')} />;
       default: 
         return (
           <Dashboard 
@@ -5058,7 +5055,6 @@ const renderContent = () => {
           />
         </nav>
       )}
-      {dailyAdOverlay}
     </div>
   );
 }
