@@ -42,7 +42,8 @@
     "referrals": "Parrainages",
     "accountBtn": "Compte",
     "academy": "Académie Athena",
-    "installApp": "Installer l'app"
+    "installApp": "Installer l'app",
+    "new": "NOUVEAU"
   },
   "referral": {
     "title": "Système de Parrainage",

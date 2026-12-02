@@ -42,7 +42,8 @@
     "referrals": "Referrals",
     "accountBtn": "계정",
     "academy": "Athena 아카데미",
-    "installApp": "앱 설치"
+    "installApp": "앱 설치",
+    "new": "신규"
   },
   "referral": {
     "title": "Referral System",

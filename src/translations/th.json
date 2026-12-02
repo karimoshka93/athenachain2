@@ -42,7 +42,8 @@
     "referrals": "Referrals",
     "accountBtn": "บัญชี",
     "academy": "สถาบัน Athena",
-    "installApp": "ติดตั้งแอป"
+    "installApp": "ติดตั้งแอป",
+    "new": "ใหม่"
   },
   "referral": {
     "title": "Referral System",

@@ -42,7 +42,8 @@
     "referrals": "Referrals",
     "accountBtn": "Account",
     "academy": "Athena Academy",
-    "installApp": "Install App"
+    "installApp": "Install App",
+    "new": "NEW"
   },
   "referral": {
     "title": "Referral System",

@@ -42,7 +42,8 @@
     "referrals": "Referrals",
     "accountBtn": "アカウント",
     "academy": "Athena アカデミー",
-    "installApp": "アプリをインストール"
+    "installApp": "アプリをインストール",
+    "new": "新着"
   },
   "referral": {
     "title": "Referral System",

@@ -3186,7 +3186,7 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
     {
       title: t('common.trading') || 'Trading',
       items: [
-        { name: t('common.spotTrading') || 'Spot Trading', internalName: 'Spot Trading', icon: <BarChart2 className="w-5 h-5" />, isActive: true },
+        { name: t('common.spotTrading') || 'Spot Trading', internalName: 'Spot Trading', icon: <BarChart2 className="w-5 h-5" />, isActive: true, isNew: true },
         { name: t('common.futures') || 'Futures', internalName: 'Futures', icon: <TrendingUp className="w-5 h-5" /> },
         { name: t('common.p2p') || 'P2P Trading', internalName: 'P2P Trading', icon: <ArrowRightLeft className="w-5 h-5" /> },
         { name: t('common.convert') || 'Convert', internalName: 'Convert', icon: <RefreshCw className="w-5 h-5" /> },
@@ -3252,7 +3252,7 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
       </header>
 
       {sections.map((section, idx) => (
-        <div key={idx} className="flex flex-col gap-3.5">
+        <div key={idx} className="flex flex-col gap-4">
           <h3 className="text-gray-400 text-[11px] uppercase font-semibold tracking-[0.16em] ml-1">{section.title}</h3>
           <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-3">
             {section.items.map((item, itemIdx) => (
@@ -3288,6 +3288,11 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
                       : 'border-white/5 opacity-55 grayscale cursor-pointer'
                 }`}
               >
+                {(item as any).isNew && (
+                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-1.5 bg-[#07090E] text-[10px] font-black uppercase tracking-[0.18em] text-[#FF3B30] drop-shadow-[0_0_10px_rgba(255,59,48,0.95)] whitespace-nowrap pointer-events-none">
+                    {t('common.new') || 'NEW'}
+                  </span>
+                )}
                 <div className={`w-11 h-11 rounded-xl flex items-center justify-center border ${
                   (item.isInstall || item.isGame || item.isActive)
                     ? ((item as any).isPaused ? 'bg-white/5 border-white/10 text-gray-500' : 'bg-gold/10 border-gold/20 text-gold')
