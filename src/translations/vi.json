@@ -1474,6 +1474,25 @@
     "leaderboardEmpty": "Thực hiện giao dịch mô phỏng đầu tiên để vào bảng xếp hạng Top 50 thực tế.",
     "yourRankLabel": "Thứ hạng của bạn",
     "unrankedLabel": "Chưa xếp hạng (0 lệnh)",
-    "tradesUnit": "lệnh"
+    "tradesUnit": "lệnh",
+    "openPnlLabel": "Lãi/Lỗ Đang Mở",
+    "positionMode": "Mở / Đóng",
+    "spotMode": "Đổi Spot",
+    "longBtn": "Long",
+    "shortBtn": "Short",
+    "openLongBtn": "Mở Long",
+    "openShortBtn": "Mở Short",
+    "openedLong": "Đã mở Long",
+    "openedShort": "Đã mở Short",
+    "marginCost": "Ký quỹ",
+    "openTradesTitle": "Lệnh Đang Mở",
+    "closeAllBtn": "Đóng Tất Cả",
+    "closeTradeBtn": "Đóng Lệnh",
+    "noOpenTrades": "Chưa có lệnh nào đang mở. Mở lệnh Long hoặc Short ở trên và đóng bất cứ lúc nào để chốt lời hoặc cắt lỗ.",
+    "entryPriceLabel": "Giá vào",
+    "markPriceLabel": "Giá hiện tại",
+    "tradeClosedSuccess": "Đã đóng lệnh",
+    "closedAllSuccess": "Đã đóng toàn bộ lệnh đang mở",
+    "closeFailed": "Không thể đóng lệnh."
   }
 }

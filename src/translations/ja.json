@@ -1474,6 +1474,25 @@
     "leaderboardEmpty": "最初のシミュレーター取引を実行して実際のトップ50に入りましょう。",
     "yourRankLabel": "あなたの順位",
     "unrankedLabel": "ランク外 (0回)",
-    "tradesUnit": "回"
+    "tradesUnit": "回",
+    "openPnlLabel": "評価損益",
+    "positionMode": "新規 / 決済",
+    "spotMode": "現物スワップ",
+    "longBtn": "ロング",
+    "shortBtn": "ショート",
+    "openLongBtn": "ロング注文",
+    "openShortBtn": "ショート注文",
+    "openedLong": "ロングを建てました",
+    "openedShort": "ショートを建てました",
+    "marginCost": "証拠金",
+    "openTradesTitle": "保有中の取引",
+    "closeAllBtn": "すべて決済",
+    "closeTradeBtn": "取引を決済",
+    "noOpenTrades": "保有中の取引はありません。上からロングまたはショートを注文し、いつでも決済できます。",
+    "entryPriceLabel": "建値",
+    "markPriceLabel": "現在値",
+    "tradeClosedSuccess": "取引を決済しました",
+    "closedAllSuccess": "すべての取引を決済しました",
+    "closeFailed": "取引の決済に失敗しました。"
   }
 }

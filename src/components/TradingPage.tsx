@@ -20,6 +20,8 @@ import {
   calculatePortfolioUsd,
   CandlePoint,
   ChartTimeframe,
+  closeSimulatorPosition,
+  computeUnrealizedPnl,
   executeSimulatorTrade,
   fetchLiveSpotPrices,
   fetchMyTradingRank,
@@ -29,6 +31,7 @@ import {
   INITIAL_PORTFOLIO_BASELINE_USD,
   LeaderboardTrader,
   MyTradingRank,
+  openSimulatorPosition,
   SimulatorTrade,
   TRADEABLE_ASSETS,
   TradeableAssetSymbol,
@@ -60,9 +63,15 @@ interface CandlestickChartProps {
   candles: CandlePoint[];
   decimals: number;
   timeframe: ChartTimeframe;
+  openEntries?: Array<{ id: string; side: 'buy' | 'sell'; entryPrice: number }>;
 }
 
-const CandlestickChart: React.FC<CandlestickChartProps> = ({ candles, decimals, timeframe }) => {
+const CandlestickChart: React.FC<CandlestickChartProps> = ({
+  candles,
+  decimals,
+  timeframe,
+  openEntries = [],
+}) => {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   const width = 760;
@@ -254,6 +263,48 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ candles, decimals, 
             />
           )}
 
+          {/* Open Position Entry Price Lines */}
+          {openEntries.map((pos) => {
+            if (pos.entryPrice < stats.minP || pos.entryPrice > stats.maxP) return null;
+            const yEntry = priceToY(pos.entryPrice);
+            const entryColor = pos.side === 'buy' ? '#10B981' : '#EF4444';
+            return (
+              <g key={`entry-${pos.id}`}>
+                <line
+                  x1={padLeft}
+                  y1={yEntry}
+                  x2={width - padRight}
+                  y2={yEntry}
+                  stroke={entryColor}
+                  strokeOpacity="0.65"
+                  strokeWidth="1"
+                  strokeDasharray="2 3"
+                />
+                <rect
+                  x={padLeft + 4}
+                  y={yEntry - 8}
+                  width={76}
+                  height={16}
+                  rx="3"
+                  fill="rgba(7,10,16,0.9)"
+                  stroke={entryColor}
+                  strokeOpacity="0.6"
+                  strokeWidth="0.8"
+                />
+                <text
+                  x={padLeft + 8}
+                  y={yEntry + 3}
+                  fill={entryColor}
+                  fontSize="9"
+                  fontWeight="700"
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  {pos.side === 'buy' ? 'LONG' : 'SHORT'} {pos.entryPrice.toFixed(decimals)}
+                </text>
+              </g>
+            );
+          })}
+
           {/* Live Price Horizontal Line & Y-Axis Pill */}
           {latest && (
             <g>
@@ -336,9 +387,12 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
   );
 
   // Order panel state
+  const [orderType, setOrderType] = useState<'position' | 'spot'>('position');
   const [side, setSide] = useState<'buy' | 'sell'>('buy');
   const [assetAmount, setAssetAmount] = useState('');
   const [submittingTrade, setSubmittingTrade] = useState(false);
+  const [closingTradeId, setClosingTradeId] = useState<string | null>(null);
+  const [closingAll, setClosingAll] = useState(false);
   const [tradeFeedback, setTradeFeedback] = useState<{ type: 'error' | 'success'; text: string } | null>(
     null
   );
@@ -417,9 +471,46 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
     [candles, livePrice]
   );
 
+  const openTrades = useMemo(
+    () => recentTrades.filter((tr) => tr.status === 'open'),
+    [recentTrades]
+  );
+  const closedTrades = useMemo(
+    () => recentTrades.filter((tr) => tr.status !== 'open'),
+    [recentTrades]
+  );
+
+  const openMarginTotal = useMemo(
+    () => openTrades.reduce((sum, tr) => sum + Number(tr.total_usdt || 0), 0),
+    [openTrades]
+  );
+
+  const totalUnrealizedPnl = useMemo(() => {
+    return openTrades.reduce((sum, tr) => {
+      const mark =
+        tr.asset_symbol === selectedAsset
+          ? livePrice
+          : Number(spotPrices[tr.asset_symbol] || tr.price_usdt || 0);
+      return sum + computeUnrealizedPnl(tr, mark).pnlUsdt;
+    }, 0);
+  }, [openTrades, selectedAsset, livePrice, spotPrices]);
+
+  const selectedOpenEntries = useMemo(
+    () =>
+      openTrades
+        .filter((tr) => tr.asset_symbol === selectedAsset)
+        .map((tr) => ({
+          id: tr.id,
+          side: tr.side,
+          entryPrice: Number(tr.price_usdt),
+        })),
+    [openTrades, selectedAsset]
+  );
+
   const usdtBalance = Number(wallet?.balances?.['USDT-test'] || 0);
   const selectedBalance = Number(wallet?.balances?.[selectedAsset] || 0);
-  const portfolioUsd = calculatePortfolioUsd(wallet?.balances, spotPrices);
+  const spotPortfolioUsd = calculatePortfolioUsd(wallet?.balances, spotPrices);
+  const portfolioUsd = spotPortfolioUsd + openMarginTotal + totalUnrealizedPnl;
   const netTransfers = Number((wallet as any)?.net_transfers_usdt || 0);
   const adjustedBase = Math.max(1, INITIAL_PORTFOLIO_BASELINE_USD + netTransfers);
   const userRoi = ((portfolioUsd - adjustedBase) / adjustedBase) * 100;
@@ -451,7 +542,7 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
 
   const handlePercentQuickFill = (pct: number) => {
     if (!wallet) return;
-    if (side === 'buy') {
+    if (orderType === 'position' || side === 'buy') {
       const spendUsdt = usdtBalance * (pct / 100);
       const qty = livePrice > 0 ? spendUsdt / livePrice : 0;
       setAssetAmount(qty > 0 ? qty.toFixed(4) : '');
@@ -468,6 +559,39 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
     setSubmittingTrade(true);
     setTradeFeedback(null);
 
+    if (orderType === 'position') {
+      const res = await openSimulatorPosition(
+        user.id,
+        wallet,
+        selectedAsset,
+        side,
+        qty,
+        livePrice
+      );
+
+      if (res.success && res.wallet) {
+        setWallet(res.wallet);
+        if (res.trade) {
+          setRecentTrades((prev) => [res.trade!, ...prev]);
+        }
+        setAssetAmount('');
+        setTradeFeedback({
+          type: 'success',
+          text:
+            side === 'buy'
+              ? `${t('trading.openedLong') || 'Opened Long'} ${qty.toFixed(4)} ${selectedAsset}`
+              : `${t('trading.openedShort') || 'Opened Short'} ${qty.toFixed(4)} ${selectedAsset}`,
+        });
+      } else {
+        setTradeFeedback({
+          type: 'error',
+          text: res.error || t('trading.tradeFailed') || 'Order execution failed.',
+        });
+      }
+      setSubmittingTrade(false);
+      return;
+    }
+
     const res = await executeSimulatorTrade(
       user.id,
       wallet,
@@ -480,7 +604,7 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
     if (res.success && res.wallet) {
       setWallet(res.wallet);
       if (res.trade) {
-        setRecentTrades((prev) => [res.trade!, ...prev].slice(0, 20));
+        setRecentTrades((prev) => [res.trade!, ...prev].slice(0, 50));
       }
       setAssetAmount('');
       setTradeFeedback({
@@ -497,6 +621,73 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
       });
     }
     setSubmittingTrade(false);
+  };
+
+  const handleClosePosition = async (trade: SimulatorTrade) => {
+    if (!wallet || closingTradeId || closingAll) return;
+    const markPrice =
+      trade.asset_symbol === selectedAsset
+        ? livePrice
+        : Number(spotPrices[trade.asset_symbol] || trade.price_usdt || 0);
+
+    setClosingTradeId(trade.id);
+    setTradeFeedback(null);
+
+    const res = await closeSimulatorPosition(user.id, wallet, trade, markPrice);
+    if (res.success && res.wallet) {
+      setWallet(res.wallet);
+      if (res.trade) {
+        setRecentTrades((prev) =>
+          prev.map((item) => (item.id === trade.id ? res.trade! : item))
+        );
+      }
+      const realized = Number(res.trade?.pnl_usdt || 0);
+      setTradeFeedback({
+        type: 'success',
+        text: `${t('trading.tradeClosedSuccess') || 'Trade closed'} (${realized >= 0 ? '+' : ''}${realized.toFixed(2)} USDT-test)`,
+      });
+    } else {
+      setTradeFeedback({
+        type: 'error',
+        text: res.error || t('trading.closeFailed') || 'Failed to close trade.',
+      });
+    }
+    setClosingTradeId(null);
+  };
+
+  const handleCloseAllPositions = async () => {
+    if (!wallet || openTrades.length === 0 || closingAll || closingTradeId) return;
+    setClosingAll(true);
+    setTradeFeedback(null);
+
+    let activeWallet = wallet;
+    let totalPnl = 0;
+    let closedCount = 0;
+
+    for (const tr of openTrades) {
+      const markPrice =
+        tr.asset_symbol === selectedAsset
+          ? livePrice
+          : Number(spotPrices[tr.asset_symbol] || tr.price_usdt || 0);
+      const res = await closeSimulatorPosition(user.id, activeWallet, tr, markPrice);
+      if (res.success && res.wallet && res.trade) {
+        activeWallet = res.wallet;
+        totalPnl += Number(res.trade.pnl_usdt || 0);
+        closedCount += 1;
+        setWallet(activeWallet);
+        setRecentTrades((prev) =>
+          prev.map((item) => (item.id === tr.id ? res.trade! : item))
+        );
+      }
+    }
+
+    if (closedCount > 0) {
+      setTradeFeedback({
+        type: 'success',
+        text: `${t('trading.closedAllSuccess') || 'Closed all open trades'} (${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(2)} USDT-test)`,
+      });
+    }
+    setClosingAll(false);
   };
 
   const parsedQty = parseFloat(assetAmount);
@@ -651,7 +842,7 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
           {/* Portfolio Summary + Asset Selector */}
           <div className="flex flex-col gap-3">
             <div className="obsidian-surface rounded-2xl p-4 border border-white/10 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <span className="text-xs text-gray-400">
                   {t('trading.testnetEquity') || 'Testnet Wallet Equity'}:
                 </span>
@@ -669,11 +860,22 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
                 </span>
               </div>
 
-              <div className="text-xs text-gray-400 font-mono tabular-nums" dir="ltr">
-                USDT-test:{' '}
-                <strong className="text-emerald-400">
-                  {usdtBalance.toLocaleString(undefined, { maximumFractionDigits: 2 })}
-                </strong>
+              <div className="flex flex-wrap items-center gap-4 text-xs font-mono tabular-nums" dir="ltr">
+                {openTrades.length > 0 && (
+                  <span className="text-gray-400">
+                    {t('trading.openPnlLabel') || 'Open P&L'}:{' '}
+                    <strong className={totalUnrealizedPnl >= 0 ? 'text-emerald-400' : 'text-red-400'}>
+                      {totalUnrealizedPnl >= 0 ? '+' : ''}
+                      ${totalUnrealizedPnl.toFixed(2)}
+                    </strong>
+                  </span>
+                )}
+                <span className="text-gray-400">
+                  USDT-test:{' '}
+                  <strong className="text-emerald-400">
+                    {usdtBalance.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                  </strong>
+                </span>
               </div>
             </div>
 
@@ -776,12 +978,45 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
                 candles={candles}
                 decimals={activeMeta.decimals}
                 timeframe={timeframe}
+                openEntries={selectedOpenEntries}
               />
             </section>
 
-            {/* Right 4 Cols: Spot Trade Order Panel */}
+            {/* Right 4 Cols: Trade Order Panel */}
             <section className="lg:col-span-4 obsidian-surface rounded-3xl p-5 sm:p-6 border border-gold/25 flex flex-col gap-4">
-              {/* Buy / Sell Tabs */}
+              {/* Order Mode Switcher: Position (Open / Close) vs Spot Swap */}
+              <div className="grid grid-cols-2 gap-1 p-1 bg-black/40 rounded-xl border border-white/10">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrderType('position');
+                    setTradeFeedback(null);
+                  }}
+                  className={`min-h-[38px] rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    orderType === 'position'
+                      ? 'bg-gold text-black'
+                      : 'text-gray-400 hover:text-white'
+                  }`}
+                >
+                  {t('trading.positionMode') || 'Open / Close'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrderType('spot');
+                    setTradeFeedback(null);
+                  }}
+                  className={`min-h-[38px] rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    orderType === 'spot'
+                      ? 'bg-gold text-black'
+                      : 'text-gray-400 hover:text-white'
+                  }`}
+                >
+                  {t('trading.spotMode') || 'Spot Swap'}
+                </button>
+              </div>
+
+              {/* Buy / Long vs Sell / Short Tabs */}
               <div className="grid grid-cols-2 gap-1.5 p-1 bg-black/50 rounded-xl border border-white/10">
                 <button
                   type="button"
@@ -795,7 +1030,9 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
                       : 'text-gray-400 hover:text-white'
                   }`}
                 >
-                  {t('trading.buyBtn') || 'Buy'} {activeMeta.badge}
+                  {orderType === 'position'
+                    ? `${t('trading.longBtn') || 'Long'} ${activeMeta.badge}`
+                    : `${t('trading.buyBtn') || 'Buy'} ${activeMeta.badge}`}
                 </button>
                 <button
                   type="button"
@@ -809,7 +1046,9 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
                       : 'text-gray-400 hover:text-white'
                   }`}
                 >
-                  {t('trading.sellBtn') || 'Sell'} {activeMeta.badge}
+                  {orderType === 'position'
+                    ? `${t('trading.shortBtn') || 'Short'} ${activeMeta.badge}`
+                    : `${t('trading.sellBtn') || 'Sell'} ${activeMeta.badge}`}
                 </button>
               </div>
 
@@ -818,7 +1057,7 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
                 <div className="flex items-center justify-between text-xs text-gray-400">
                   <span>{t('testnet.availableLabel') || 'Available'}</span>
                   <span className="font-mono tabular-nums text-white font-semibold" dir="ltr">
-                    {side === 'buy'
+                    {orderType === 'position' || side === 'buy'
                       ? `${usdtBalance.toLocaleString(undefined, { maximumFractionDigits: 2 })} USDT-test`
                       : `${selectedBalance.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${selectedAsset}`}
                   </span>
@@ -864,9 +1103,13 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
                   ))}
                 </div>
 
-                {/* Order Total */}
+                {/* Order Margin / Total */}
                 <div className="bg-white/[0.03] border border-white/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs">
-                  <span className="text-gray-400">{t('trading.orderTotal') || 'Total'}</span>
+                  <span className="text-gray-400">
+                    {orderType === 'position'
+                      ? t('trading.marginCost') || 'Margin'
+                      : t('trading.orderTotal') || 'Total'}
+                  </span>
                   <span className="font-mono tabular-nums font-bold text-gold" dir="ltr">
                     {estimatedTotalUsdt.toLocaleString(undefined, {
                       minimumFractionDigits: 2,
@@ -903,64 +1146,205 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
                     <ArrowLeftRight className="w-4 h-4" />
                   )}
                   <span>
-                    {side === 'buy'
-                      ? `${t('trading.buyBtn') || 'Buy'} ${selectedAsset}`
-                      : `${t('trading.sellBtn') || 'Sell'} ${selectedAsset}`}
+                    {orderType === 'position'
+                      ? side === 'buy'
+                        ? `${t('trading.openLongBtn') || 'Open Long'} ${selectedAsset}`
+                        : `${t('trading.openShortBtn') || 'Open Short'} ${selectedAsset}`
+                      : side === 'buy'
+                        ? `${t('trading.buyBtn') || 'Buy'} ${selectedAsset}`
+                        : `${t('trading.sellBtn') || 'Sell'} ${selectedAsset}`}
                   </span>
                 </button>
               </form>
             </section>
           </div>
 
-          {/* Recent Simulator Trades */}
+          {/* Open Trades Section (With Live P&L + Close Trade Actions) */}
+          <section className="obsidian-surface rounded-3xl border border-gold/25 overflow-hidden">
+            <div className="p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <h3 className="font-display font-bold text-base text-white">
+                  {t('trading.openTradesTitle') || 'Open Trades'}
+                </h3>
+                <span className="text-xs text-gold font-mono tabular-nums font-bold">
+                  {openTrades.length}
+                </span>
+              </div>
+
+              {openTrades.length > 1 && (
+                <button
+                  type="button"
+                  onClick={handleCloseAllPositions}
+                  disabled={closingAll || Boolean(closingTradeId)}
+                  className="min-h-[40px] px-4 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-300 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                >
+                  {closingAll && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{t('trading.closeAllBtn') || 'Close All'}</span>
+                </button>
+              )}
+            </div>
+
+            {openTrades.length === 0 ? (
+              <div className="p-8 text-center text-xs text-gray-400">
+                {t('trading.noOpenTrades') ||
+                  'No active open trades. Open a Long or Short trade above and close it at any time to lock in profit or loss.'}
+              </div>
+            ) : (
+              <div className="divide-y divide-white/[0.06]">
+                {openTrades.map((tr) => {
+                  const markPrice =
+                    tr.asset_symbol === selectedAsset
+                      ? livePrice
+                      : Number(spotPrices[tr.asset_symbol] || tr.price_usdt || 0);
+                  const { pnlUsdt, roePct } = computeUnrealizedPnl(tr, markPrice);
+                  const isProfit = pnlUsdt >= 0;
+                  const meta =
+                    TRADEABLE_ASSETS.find((a) => a.symbol === tr.asset_symbol) || TRADEABLE_ASSETS[0];
+                  const isClosingThis = closingTradeId === tr.id || closingAll;
+
+                  return (
+                    <div
+                      key={tr.id}
+                      className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs"
+                    >
+                      <div className="flex flex-col gap-1 min-w-0">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <span
+                            className={`font-bold uppercase ${
+                              tr.side === 'buy' ? 'text-emerald-400' : 'text-red-400'
+                            }`}
+                          >
+                            {tr.side === 'buy'
+                              ? t('trading.longBtn') || 'Long'
+                              : t('trading.shortBtn') || 'Short'}
+                          </span>
+                          <span className="font-semibold text-white">{tr.asset_symbol} / USDT</span>
+                          <span className="text-gray-400 font-mono tabular-nums" dir="ltr">
+                            {Number(tr.asset_amount).toLocaleString(undefined, {
+                              maximumFractionDigits: 4,
+                            })}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono tabular-nums text-gray-400" dir="ltr">
+                          <span>
+                            {t('trading.entryPriceLabel') || 'Entry'}:{' '}
+                            <strong className="text-gray-200">
+                              ${Number(tr.price_usdt).toFixed(meta.decimals)}
+                            </strong>
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {t('trading.markPriceLabel') || 'Mark'}:{' '}
+                            <strong className="text-white">
+                              ${markPrice.toFixed(meta.decimals)}
+                            </strong>
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {t('trading.marginCost') || 'Margin'}:{' '}
+                            <strong className="text-gold">
+                              ${Number(tr.total_usdt).toFixed(2)}
+                            </strong>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                        <div className="text-left sm:text-right font-mono tabular-nums" dir="ltr">
+                          <div className={`text-sm font-bold ${isProfit ? 'text-emerald-400' : 'text-red-400'}`}>
+                            {isProfit ? '+' : ''}
+                            ${pnlUsdt.toFixed(2)}
+                          </div>
+                          <div className={`text-[11px] font-semibold ${isProfit ? 'text-emerald-400/80' : 'text-red-400/80'}`}>
+                            {roePct >= 0 ? '+' : ''}
+                            {roePct.toFixed(2)}%
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleClosePosition(tr)}
+                          disabled={isClosingThis}
+                          className="min-h-[44px] px-4 rounded-xl bg-white/10 hover:bg-gold hover:text-black border border-white/15 text-white text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        >
+                          {isClosingThis && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                          <span>{t('trading.closeTradeBtn') || 'Close Trade'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Closed & Recent Simulator Trades */}
           <section className="obsidian-surface rounded-3xl border border-white/10 overflow-hidden">
             <div className="p-5 border-b border-white/10 flex items-center justify-between">
               <h3 className="font-display font-bold text-base text-white">
                 {t('trading.recentTradesTitle') || 'Recent Simulator Trades'}
               </h3>
               <span className="text-xs text-gray-400 font-mono tabular-nums">
-                {recentTrades.length}
+                {closedTrades.length}
               </span>
             </div>
 
-            {recentTrades.length === 0 ? (
+            {closedTrades.length === 0 ? (
               <div className="p-8 text-center text-xs text-gray-400">
                 {t('trading.noTradesYet') ||
-                  'No practice trades executed yet. Place a Buy or Sell order above.'}
+                  'No closed trades executed yet. Open and close a trade or run a spot swap above.'}
               </div>
             ) : (
               <div className="divide-y divide-white/[0.06]">
-                {recentTrades.slice(0, 10).map((tr) => (
-                  <div
-                    key={tr.id}
-                    className="px-5 py-3.5 flex items-center justify-between gap-4 text-xs"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`font-bold uppercase ${
-                          tr.side === 'buy' ? 'text-emerald-400' : 'text-red-400'
-                        }`}
-                      >
-                        {tr.side === 'buy'
-                          ? t('trading.buyBtn') || 'Buy'
-                          : t('trading.sellBtn') || 'Sell'}
-                      </span>
-                      <span className="font-semibold text-white">{tr.asset_symbol}</span>
-                    </div>
+                {closedTrades.slice(0, 15).map((tr) => {
+                  const hasPnl = tr.trade_type === 'position' && tr.pnl_usdt !== undefined && tr.pnl_usdt !== null;
+                  const realizedPnl = Number(tr.pnl_usdt || 0);
+                  return (
+                    <div
+                      key={tr.id}
+                      className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`font-bold uppercase ${
+                            tr.side === 'buy' ? 'text-emerald-400' : 'text-red-400'
+                          }`}
+                        >
+                          {tr.trade_type === 'position'
+                            ? tr.side === 'buy'
+                              ? t('trading.longBtn') || 'Long'
+                              : t('trading.shortBtn') || 'Short'
+                            : tr.side === 'buy'
+                              ? t('trading.buyBtn') || 'Buy'
+                              : t('trading.sellBtn') || 'Sell'}
+                        </span>
+                        <span className="font-semibold text-white">{tr.asset_symbol}</span>
+                        <span className="text-gray-400 font-mono tabular-nums" dir="ltr">
+                          {Number(tr.asset_amount).toLocaleString(undefined, {
+                            maximumFractionDigits: 4,
+                          })}
+                        </span>
+                      </div>
 
-                    <div className="flex items-center gap-4 font-mono tabular-nums" dir="ltr">
-                      <span className="text-white font-semibold">
-                        {Number(tr.asset_amount).toLocaleString(undefined, {
-                          maximumFractionDigits: 4,
-                        })}
-                      </span>
-                      <span className="text-gray-400">@ ${Number(tr.price_usdt).toFixed(4)}</span>
-                      <span className="text-gold hidden sm:inline">
-                        ${Number(tr.total_usdt).toFixed(2)}
-                      </span>
+                      <div className="flex items-center gap-4 font-mono tabular-nums" dir="ltr">
+                        <span className="text-gray-400">
+                          ${Number(tr.price_usdt).toFixed(4)}
+                          {tr.close_price_usdt ? ` → $${Number(tr.close_price_usdt).toFixed(4)}` : ''}
+                        </span>
+                        {hasPnl ? (
+                          <span className={`font-bold ${realizedPnl >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                            {realizedPnl >= 0 ? '+' : ''}
+                            ${realizedPnl.toFixed(2)}
+                          </span>
+                        ) : (
+                          <span className="text-gold hidden sm:inline">
+                            ${Number(tr.total_usdt).toFixed(2)}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>

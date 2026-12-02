@@ -1474,6 +1474,25 @@
     "leaderboardEmpty": "첫 시뮬레이터 거래를 실행하여 실제 Top 50 순위에 진입하세요.",
     "yourRankLabel": "내 순위",
     "unrankedLabel": "순위 없음 (거래 0건)",
-    "tradesUnit": "건"
+    "tradesUnit": "건",
+    "openPnlLabel": "미실현 손익",
+    "positionMode": "진입 / 청산",
+    "spotMode": "현물 스왑",
+    "longBtn": "롱",
+    "shortBtn": "숏",
+    "openLongBtn": "롱 진입",
+    "openShortBtn": "숏 진입",
+    "openedLong": "롱 포지션 진입",
+    "openedShort": "숏 포지션 진입",
+    "marginCost": "증거금",
+    "openTradesTitle": "보유 포지션",
+    "closeAllBtn": "전체 청산",
+    "closeTradeBtn": "포지션 청산",
+    "noOpenTrades": "열린 거래가 없습니다. 위에서 롱 또는 숏을 진입한 뒤 언제든 청산하여 손익을 확정하세요.",
+    "entryPriceLabel": "진입가",
+    "markPriceLabel": "현재가",
+    "tradeClosedSuccess": "거래 청산 완료",
+    "closedAllSuccess": "모든 열린 거래가 청산되었습니다",
+    "closeFailed": "거래 청산에 실패했습니다."
   }
 }

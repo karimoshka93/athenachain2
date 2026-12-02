@@ -1474,6 +1474,25 @@
     "leaderboardEmpty": "Lakukan transaksi simulator pertama Anda untuk masuk ke peringkat Top 50 asli.",
     "yourRankLabel": "Peringkat Anda",
     "unrankedLabel": "Belum berperingkat (0 transaksi)",
-    "tradesUnit": "transaksi"
+    "tradesUnit": "transaksi",
+    "openPnlLabel": "P&L Terbuka",
+    "positionMode": "Buka / Tutup",
+    "spotMode": "Tukar Spot",
+    "longBtn": "Long",
+    "shortBtn": "Short",
+    "openLongBtn": "Buka Long",
+    "openShortBtn": "Buka Short",
+    "openedLong": "Long Dibuka",
+    "openedShort": "Short Dibuka",
+    "marginCost": "Margin",
+    "openTradesTitle": "Posisi Terbuka",
+    "closeAllBtn": "Tutup Semua",
+    "closeTradeBtn": "Tutup Posisi",
+    "noOpenTrades": "Belum ada posisi terbuka. Buka posisi Long atau Short di atas dan tutup kapan saja untuk mengunci profit atau rugi.",
+    "entryPriceLabel": "Masuk",
+    "markPriceLabel": "Harga Saat Ini",
+    "tradeClosedSuccess": "Posisi ditutup",
+    "closedAllSuccess": "Semua posisi terbuka telah ditutup",
+    "closeFailed": "Gagal menutup posisi."
   }
 }

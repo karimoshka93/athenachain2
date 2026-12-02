@@ -1474,6 +1474,25 @@
     "leaderboardEmpty": "نفّذ أول صفقة في المحاكي لدخول التصنيف الحقيقي لأفضل 50 متداولاً.",
     "yourRankLabel": "ترتيبك الحالي",
     "unrankedLabel": "غير مصنف (0 صفقات)",
-    "tradesUnit": "صفقة"
+    "tradesUnit": "صفقة",
+    "openPnlLabel": "الربح/الخسارة المفتوحة",
+    "positionMode": "فتح / إغلاق",
+    "spotMode": "تبديل فوري",
+    "longBtn": "شراء (Long)",
+    "shortBtn": "بيع (Short)",
+    "openLongBtn": "فتح صفقة شراء",
+    "openShortBtn": "فتح صفقة بيع",
+    "openedLong": "تم فتح صفقة شراء",
+    "openedShort": "تم فتح صفقة بيع",
+    "marginCost": "الهامش",
+    "openTradesTitle": "الصفقات المفتوحة",
+    "closeAllBtn": "إغلاق الكل",
+    "closeTradeBtn": "إغلاق الصفقة",
+    "noOpenTrades": "لا توجد صفقات مفتوحة حالياً. افتح صفقة شراء أو بيع أعلاه وأغلقها في أي وقت لتثبيت الربح أو الخسارة.",
+    "entryPriceLabel": "الدخول",
+    "markPriceLabel": "السعر الحالي",
+    "tradeClosedSuccess": "تم إغلاق الصفقة",
+    "closedAllSuccess": "تم إغلاق جميع الصفقات المفتوحة",
+    "closeFailed": "فشل إغلاق الصفقة."
   }
 }

@@ -1474,6 +1474,25 @@
     "leaderboardEmpty": "Gerçek İlk 50 sıralamasına girmek için ilk simülatör işleminizi gerçekleştirin.",
     "yourRankLabel": "Sıralamanız",
     "unrankedLabel": "Sıralama dışı (0 işlem)",
-    "tradesUnit": "işlem"
+    "tradesUnit": "işlem",
+    "openPnlLabel": "Açık Kâr/Zarar",
+    "positionMode": "Aç / Kapat",
+    "spotMode": "Spot Takas",
+    "longBtn": "Long",
+    "shortBtn": "Short",
+    "openLongBtn": "Long Aç",
+    "openShortBtn": "Short Aç",
+    "openedLong": "Long Açıldı",
+    "openedShort": "Short Açıldı",
+    "marginCost": "Teminat",
+    "openTradesTitle": "Açık İşlemler",
+    "closeAllBtn": "Tümünü Kapat",
+    "closeTradeBtn": "İşlemi Kapat",
+    "noOpenTrades": "Açık işlem bulunmuyor. Yukarıdan Long veya Short açıp dilediğiniz zaman kapatarak kâr veya zararı realize edebilirsiniz.",
+    "entryPriceLabel": "Giriş",
+    "markPriceLabel": "Anlık",
+    "tradeClosedSuccess": "İşlem kapatıldı",
+    "closedAllSuccess": "Tüm açık işlemler kapatıldı",
+    "closeFailed": "İşlem kapatılamadı."
   }
 }

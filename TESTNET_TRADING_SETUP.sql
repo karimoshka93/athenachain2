@@ -21,8 +21,18 @@ CREATE TABLE IF NOT EXISTS public.testnet_trades (
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE public.testnet_trades
+    ADD COLUMN IF NOT EXISTS trade_type TEXT NOT NULL DEFAULT 'spot',
+    ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'closed',
+    ADD COLUMN IF NOT EXISTS close_price_usdt NUMERIC(20, 6),
+    ADD COLUMN IF NOT EXISTS pnl_usdt NUMERIC(20, 6),
+    ADD COLUMN IF NOT EXISTS closed_at TIMESTAMP WITH TIME ZONE;
+
 CREATE INDEX IF NOT EXISTS idx_testnet_trades_user_created
     ON public.testnet_trades (user_id, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_testnet_trades_user_status
+    ON public.testnet_trades (user_id, status, created_at DESC);
 
 -- 3. Enable Row Level Security
 ALTER TABLE public.testnet_trades ENABLE ROW LEVEL SECURITY;
@@ -37,6 +47,13 @@ DROP POLICY IF EXISTS "Users can insert their own testnet trades" ON public.test
 CREATE POLICY "Users can insert their own testnet trades"
     ON public.testnet_trades FOR INSERT
     TO authenticated
+    WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can update their own testnet trades" ON public.testnet_trades;
+CREATE POLICY "Users can update their own testnet trades"
+    ON public.testnet_trades FOR UPDATE
+    TO authenticated
+    USING (auth.uid() = user_id)
     WITH CHECK (auth.uid() = user_id);
 
 -- 4. Upgrade send_testnet_tokens so P2P transfers adjust net_transfers_usdt (cannot inflate trading ROI)
@@ -204,11 +221,148 @@ BEGIN
     RETURNING * INTO v_wallet;
 
     INSERT INTO public.testnet_trades (
-        user_id, asset_symbol, quote_symbol, side, asset_amount, price_usdt, total_usdt
+        user_id, asset_symbol, quote_symbol, side, asset_amount, price_usdt, total_usdt, trade_type, status, close_price_usdt, pnl_usdt, closed_at
     )
     VALUES (
-        p_user_id, p_asset_symbol, 'USDT-test', p_side, ROUND(p_asset_amount, 6), ROUND(p_price_usdt, 6), v_total_usdt
+        p_user_id, p_asset_symbol, 'USDT-test', p_side, ROUND(p_asset_amount, 6), ROUND(p_price_usdt, 6), v_total_usdt, 'spot', 'closed', ROUND(p_price_usdt, 6), 0, NOW()
     )
+    RETURNING * INTO v_trade;
+
+    RETURN json_build_object('success', true, 'wallet', row_to_json(v_wallet), 'trade', row_to_json(v_trade));
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- 5b. Open Leveraged/Paper Position RPC (Locks USDT-test margin until closed)
+CREATE OR REPLACE FUNCTION public.open_testnet_position(
+    p_user_id UUID,
+    p_asset_symbol TEXT,
+    p_side TEXT,
+    p_asset_amount NUMERIC,
+    p_entry_price NUMERIC
+)
+RETURNS json AS $$
+DECLARE
+    v_wallet public.testnet_wallets%ROWTYPE;
+    v_usdt_bal NUMERIC;
+    v_margin_usdt NUMERIC;
+    v_new_usdt NUMERIC;
+    v_trade public.testnet_trades%ROWTYPE;
+BEGIN
+    IF auth.uid() IS NOT NULL AND auth.uid() != p_user_id THEN
+        RETURN json_build_object('success', false, 'error', 'Unauthorized');
+    END IF;
+
+    IF p_asset_symbol NOT IN ('ATH-test', 'GLD-test', 'XRP-test', 'BNB-test', 'SOL-test') THEN
+        RETURN json_build_object('success', false, 'error', 'Unsupported trading asset');
+    END IF;
+
+    IF p_side NOT IN ('buy', 'sell') THEN
+        RETURN json_build_object('success', false, 'error', 'Invalid trade side');
+    END IF;
+
+    IF p_asset_amount IS NULL OR p_asset_amount <= 0 OR p_entry_price IS NULL OR p_entry_price <= 0 THEN
+        RETURN json_build_object('success', false, 'error', 'Amount and price must be positive');
+    END IF;
+
+    SELECT * INTO v_wallet FROM public.testnet_wallets WHERE user_id = p_user_id FOR UPDATE;
+    IF NOT FOUND THEN
+        RETURN json_build_object('success', false, 'error', 'Please create your ATH-20 Testnet wallet first');
+    END IF;
+
+    v_usdt_bal := COALESCE((v_wallet.balances ->> 'USDT-test')::NUMERIC, 0);
+    v_margin_usdt := ROUND(p_asset_amount * p_entry_price, 6);
+
+    IF v_margin_usdt <= 0 THEN
+        RETURN json_build_object('success', false, 'error', 'Position size too small');
+    END IF;
+
+    IF v_usdt_bal < v_margin_usdt THEN
+        RETURN json_build_object('success', false, 'error', 'Insufficient USDT-test balance in testnet wallet');
+    END IF;
+
+    v_new_usdt := ROUND(v_usdt_bal - v_margin_usdt, 4);
+
+    UPDATE public.testnet_wallets
+    SET balances = jsonb_set(balances, ARRAY['USDT-test'], to_jsonb(v_new_usdt)),
+        trades_count = COALESCE(trades_count, 0) + 1,
+        last_traded_at = NOW(),
+        updated_at = NOW()
+    WHERE user_id = p_user_id
+    RETURNING * INTO v_wallet;
+
+    INSERT INTO public.testnet_trades (
+        user_id, asset_symbol, quote_symbol, side, asset_amount, price_usdt, total_usdt, trade_type, status
+    )
+    VALUES (
+        p_user_id, p_asset_symbol, 'USDT-test', p_side, ROUND(p_asset_amount, 6), ROUND(p_entry_price, 6), v_margin_usdt, 'position', 'open'
+    )
+    RETURNING * INTO v_trade;
+
+    RETURN json_build_object('success', true, 'wallet', row_to_json(v_wallet), 'trade', row_to_json(v_trade));
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- 5c. Close Open Position RPC (Settles margin + realized PnL back into USDT-test)
+CREATE OR REPLACE FUNCTION public.close_testnet_position(
+    p_user_id UUID,
+    p_trade_id UUID,
+    p_close_price NUMERIC
+)
+RETURNS json AS $$
+DECLARE
+    v_trade public.testnet_trades%ROWTYPE;
+    v_wallet public.testnet_wallets%ROWTYPE;
+    v_usdt_bal NUMERIC;
+    v_pnl_usdt NUMERIC;
+    v_payout NUMERIC;
+    v_new_usdt NUMERIC;
+BEGIN
+    IF auth.uid() IS NOT NULL AND auth.uid() != p_user_id THEN
+        RETURN json_build_object('success', false, 'error', 'Unauthorized');
+    END IF;
+
+    IF p_close_price IS NULL OR p_close_price <= 0 THEN
+        RETURN json_build_object('success', false, 'error', 'Invalid close price');
+    END IF;
+
+    SELECT * INTO v_trade
+    FROM public.testnet_trades
+    WHERE id = p_trade_id AND user_id = p_user_id AND status = 'open'
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RETURN json_build_object('success', false, 'error', 'Open trade not found or already closed');
+    END IF;
+
+    SELECT * INTO v_wallet FROM public.testnet_wallets WHERE user_id = p_user_id FOR UPDATE;
+    IF NOT FOUND THEN
+        RETURN json_build_object('success', false, 'error', 'Testnet wallet not found');
+    END IF;
+
+    IF v_trade.side = 'buy' THEN
+        v_pnl_usdt := ROUND((p_close_price - v_trade.price_usdt) * v_trade.asset_amount, 6);
+    ELSE
+        v_pnl_usdt := ROUND((v_trade.price_usdt - p_close_price) * v_trade.asset_amount, 6);
+    END IF;
+
+    v_payout := GREATEST(0, ROUND(v_trade.total_usdt + v_pnl_usdt, 4));
+    v_usdt_bal := COALESCE((v_wallet.balances ->> 'USDT-test')::NUMERIC, 0);
+    v_new_usdt := ROUND(v_usdt_bal + v_payout, 4);
+
+    UPDATE public.testnet_wallets
+    SET balances = jsonb_set(balances, ARRAY['USDT-test'], to_jsonb(v_new_usdt)),
+        trades_count = COALESCE(trades_count, 0) + 1,
+        last_traded_at = NOW(),
+        updated_at = NOW()
+    WHERE user_id = p_user_id
+    RETURNING * INTO v_wallet;
+
+    UPDATE public.testnet_trades
+    SET status = 'closed',
+        close_price_usdt = ROUND(p_close_price, 6),
+        pnl_usdt = v_pnl_usdt,
+        closed_at = NOW()
+    WHERE id = p_trade_id
     RETURNING * INTO v_trade;
 
     RETURN json_build_object('success', true, 'wallet', row_to_json(v_wallet), 'trade', row_to_json(v_trade));
@@ -236,7 +390,15 @@ DECLARE
     v_initial_value NUMERIC := 50650;
 BEGIN
     RETURN QUERY
-    WITH computed AS (
+    WITH open_margin AS (
+        SELECT
+            t.user_id,
+            COALESCE(SUM(t.total_usdt), 0) AS locked_margin
+        FROM public.testnet_trades t
+        WHERE t.status = 'open'
+        GROUP BY t.user_id
+    ),
+    computed AS (
         SELECT
             w.user_id,
             COALESCE(NULLIF(p.username, ''), 'Trader_' || SUBSTR(w.address, 3, 6)) AS username,
@@ -247,7 +409,8 @@ BEGIN
                 COALESCE((w.balances ->> 'ATH-test')::NUMERIC, 0) * COALESCE((p_prices ->> 'ATH-test')::NUMERIC, 1.42) +
                 COALESCE((w.balances ->> 'GLD-test')::NUMERIC, 0) * COALESCE((p_prices ->> 'GLD-test')::NUMERIC, 3.00) +
                 COALESCE((w.balances ->> 'BNB-test')::NUMERIC, 0) * COALESCE((p_prices ->> 'BNB-test')::NUMERIC, 580) +
-                COALESCE((w.balances ->> 'SOL-test')::NUMERIC, 0) * COALESCE((p_prices ->> 'SOL-test')::NUMERIC, 145),
+                COALESCE((w.balances ->> 'SOL-test')::NUMERIC, 0) * COALESCE((p_prices ->> 'SOL-test')::NUMERIC, 145) +
+                COALESCE(om.locked_margin, 0),
                 2
             ) AS portfolio_value,
             GREATEST(1, v_initial_value + COALESCE(w.net_transfers_usdt, 0)) AS adjusted_base,
@@ -255,6 +418,7 @@ BEGIN
             w.created_at
         FROM public.testnet_wallets w
         LEFT JOIN public.profiles p ON p.id = w.user_id
+        LEFT JOIN open_margin om ON om.user_id = w.user_id
         WHERE COALESCE(w.trades_count, 0) > 0
     ),
     ranked AS (
@@ -306,7 +470,15 @@ BEGIN
     FROM public.testnet_wallets
     WHERE COALESCE(trades_count, 0) > 0;
 
-    WITH computed AS (
+    WITH open_margin AS (
+        SELECT
+            t.user_id,
+            COALESCE(SUM(t.total_usdt), 0) AS locked_margin
+        FROM public.testnet_trades t
+        WHERE t.status = 'open'
+        GROUP BY t.user_id
+    ),
+    computed AS (
         SELECT
             w.user_id,
             ROUND(
@@ -315,13 +487,15 @@ BEGIN
                 COALESCE((w.balances ->> 'ATH-test')::NUMERIC, 0) * COALESCE((p_prices ->> 'ATH-test')::NUMERIC, 1.42) +
                 COALESCE((w.balances ->> 'GLD-test')::NUMERIC, 0) * COALESCE((p_prices ->> 'GLD-test')::NUMERIC, 3.00) +
                 COALESCE((w.balances ->> 'BNB-test')::NUMERIC, 0) * COALESCE((p_prices ->> 'BNB-test')::NUMERIC, 580) +
-                COALESCE((w.balances ->> 'SOL-test')::NUMERIC, 0) * COALESCE((p_prices ->> 'SOL-test')::NUMERIC, 145),
+                COALESCE((w.balances ->> 'SOL-test')::NUMERIC, 0) * COALESCE((p_prices ->> 'SOL-test')::NUMERIC, 145) +
+                COALESCE(om.locked_margin, 0),
                 2
             ) AS portfolio_value,
             GREATEST(1, v_initial_value + COALESCE(w.net_transfers_usdt, 0)) AS adjusted_base,
             COALESCE(w.trades_count, 0) AS trades_count,
             w.created_at
         FROM public.testnet_wallets w
+        LEFT JOIN open_margin om ON om.user_id = w.user_id
         WHERE COALESCE(w.trades_count, 0) > 0
     ),
     ranked AS (
@@ -364,8 +538,10 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- 8. Grant permissions
-GRANT SELECT, INSERT ON public.testnet_trades TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.testnet_trades TO authenticated;
 GRANT EXECUTE ON FUNCTION public.send_testnet_tokens(UUID, TEXT, TEXT, NUMERIC) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.execute_testnet_trade(UUID, TEXT, TEXT, NUMERIC, NUMERIC) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.open_testnet_position(UUID, TEXT, TEXT, NUMERIC, NUMERIC) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.close_testnet_position(UUID, UUID, NUMERIC) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_trading_leaderboard(INT, JSONB) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_my_trading_rank(UUID, JSONB) TO authenticated;

@@ -1474,6 +1474,25 @@
     "leaderboardEmpty": "اولین معامله خود را در شبیه‌ساز انجام دهید تا وارد رتبه‌بندی واقعی ۵۰ نفر برتر شوید.",
     "yourRankLabel": "رتبه شما",
     "unrankedLabel": "بدون رتبه (۰ معامله)",
-    "tradesUnit": "معامله"
+    "tradesUnit": "معامله",
+    "openPnlLabel": "سود/زیان باز",
+    "positionMode": "باز / بستن معامله",
+    "spotMode": "تبدیل اسپات",
+    "longBtn": "لانگ (خرید)",
+    "shortBtn": "شورت (فروش)",
+    "openLongBtn": "باز کردن لانگ",
+    "openShortBtn": "باز کردن شورت",
+    "openedLong": "معامله لانگ باز شد",
+    "openedShort": "معامله شورت باز شد",
+    "marginCost": "مارجین",
+    "openTradesTitle": "معاملات باز",
+    "closeAllBtn": "بستن همه",
+    "closeTradeBtn": "بستن معامله",
+    "noOpenTrades": "معامله بازی وجود ندارد. در بالا یک معامله لانگ یا شورت باز کنید و هر زمان خواستید آن را ببندید.",
+    "entryPriceLabel": "ورود",
+    "markPriceLabel": "قیمت لحظه‌ای",
+    "tradeClosedSuccess": "معامله بسته شد",
+    "closedAllSuccess": "همه معاملات باز بسته شدند",
+    "closeFailed": "بستن معامله ناموفق بود."
   }
 }

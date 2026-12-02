@@ -1474,6 +1474,25 @@
     "leaderboardEmpty": "ทำรายการฝึกเทรดแรกของคุณเพื่อเข้าสู่อันดับ Top 50 จริง",
     "yourRankLabel": "อันดับของคุณ",
     "unrankedLabel": "ยังไม่ติดอันดับ (0 รายการ)",
-    "tradesUnit": "รายการ"
+    "tradesUnit": "รายการ",
+    "openPnlLabel": "กำไร/ขาดทุนที่เปิดอยู่",
+    "positionMode": "เปิด / ปิดสถานะ",
+    "spotMode": "แลกเปลี่ยน Spot",
+    "longBtn": "Long",
+    "shortBtn": "Short",
+    "openLongBtn": "เปิด Long",
+    "openShortBtn": "เปิด Short",
+    "openedLong": "เปิด Long แล้ว",
+    "openedShort": "เปิด Short แล้ว",
+    "marginCost": "หลักประกัน",
+    "openTradesTitle": "สถานะที่เปิดอยู่",
+    "closeAllBtn": "ปิดทั้งหมด",
+    "closeTradeBtn": "ปิดการเทรด",
+    "noOpenTrades": "ยังไม่มีสถานะที่เปิดอยู่ เปิด Long หรือ Short ด้านบนและปิดได้ทุกเมื่อเพื่อรับกำไรหรือตัดขาดทุน",
+    "entryPriceLabel": "ราคาเข้า",
+    "markPriceLabel": "ราคาปัจจุบัน",
+    "tradeClosedSuccess": "ปิดสถานะสำเร็จ",
+    "closedAllSuccess": "ปิดสถานะทั้งหมดแล้ว",
+    "closeFailed": "ไม่สามารถปิดสถานะได้"
   }
 }

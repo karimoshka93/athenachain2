@@ -1474,6 +1474,25 @@
     "leaderboardEmpty": "完成您的第一笔模拟交易即可进入真实前 50 名排行榜。",
     "yourRankLabel": "您的排名",
     "unrankedLabel": "未上榜（0 笔交易）",
-    "tradesUnit": "笔交易"
+    "tradesUnit": "笔交易",
+    "openPnlLabel": "未实现盈亏",
+    "positionMode": "开仓 / 平仓",
+    "spotMode": "现货兑换",
+    "longBtn": "做多",
+    "shortBtn": "做空",
+    "openLongBtn": "开多",
+    "openShortBtn": "开空",
+    "openedLong": "已开多",
+    "openedShort": "已开空",
+    "marginCost": "保证金",
+    "openTradesTitle": "当前持仓",
+    "closeAllBtn": "全部平仓",
+    "closeTradeBtn": "平仓",
+    "noOpenTrades": "暂无持仓。可在上方开多或开空，并随时点击平仓以结算盈亏。",
+    "entryPriceLabel": "开仓价",
+    "markPriceLabel": "当前价",
+    "tradeClosedSuccess": "已平仓",
+    "closedAllSuccess": "已平掉所有持仓",
+    "closeFailed": "平仓失败。"
   }
 }

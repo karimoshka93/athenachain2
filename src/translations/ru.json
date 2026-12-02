@@ -1474,6 +1474,25 @@
     "leaderboardEmpty": "Совершите первую сделку в симуляторе, чтобы войти в реальный Топ-50.",
     "yourRankLabel": "Ваш ранг",
     "unrankedLabel": "Без ранга (0 сделок)",
-    "tradesUnit": "сделок"
+    "tradesUnit": "сделок",
+    "openPnlLabel": "Открытый P&L",
+    "positionMode": "Открыть / Закрыть",
+    "spotMode": "Спот-обмен",
+    "longBtn": "Лонг",
+    "shortBtn": "Шорт",
+    "openLongBtn": "Открыть Лонг",
+    "openShortBtn": "Открыть Шорт",
+    "openedLong": "Открыт Лонг",
+    "openedShort": "Открыт Шорт",
+    "marginCost": "Маржа",
+    "openTradesTitle": "Открытые сделки",
+    "closeAllBtn": "Закрыть все",
+    "closeTradeBtn": "Закрыть сделку",
+    "noOpenTrades": "Нет открытых сделок. Откройте Лонг или Шорт выше и закройте его в любой момент для фиксации прибыли или убытка.",
+    "entryPriceLabel": "Вход",
+    "markPriceLabel": "Текущая",
+    "tradeClosedSuccess": "Сделка закрыта",
+    "closedAllSuccess": "Все открытые сделки закрыты",
+    "closeFailed": "Не удалось закрыть сделку."
   }
 }

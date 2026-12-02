@@ -1474,6 +1474,25 @@
     "leaderboardEmpty": "Ejecuta tu primera operación en el simulador para entrar en el Top 50 real.",
     "yourRankLabel": "Tu rango",
     "unrankedLabel": "Sin clasificar (0 ops)",
-    "tradesUnit": "ops"
+    "tradesUnit": "ops",
+    "openPnlLabel": "P&L Abierto",
+    "positionMode": "Abrir / Cerrar",
+    "spotMode": "Intercambio Spot",
+    "longBtn": "Long",
+    "shortBtn": "Short",
+    "openLongBtn": "Abrir Long",
+    "openShortBtn": "Abrir Short",
+    "openedLong": "Long abierto",
+    "openedShort": "Short abierto",
+    "marginCost": "Margen",
+    "openTradesTitle": "Operaciones Abiertas",
+    "closeAllBtn": "Cerrar Todas",
+    "closeTradeBtn": "Cerrar Operación",
+    "noOpenTrades": "No hay operaciones abiertas. Abre un Long o Short arriba y ciérralo cuando quieras para asegurar ganancias o pérdidas.",
+    "entryPriceLabel": "Entrada",
+    "markPriceLabel": "Marca",
+    "tradeClosedSuccess": "Operación cerrada",
+    "closedAllSuccess": "Todas las operaciones cerradas",
+    "closeFailed": "Error al cerrar la operación."
   }
 }

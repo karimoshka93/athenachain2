@@ -22,7 +22,33 @@ export interface SimulatorTrade {
   asset_amount: number;
   price_usdt: number;
   total_usdt: number;
+  trade_type?: 'spot' | 'position';
+  status?: 'open' | 'closed';
+  close_price_usdt?: number | null;
+  pnl_usdt?: number | null;
+  closed_at?: string | null;
   created_at: string;
+}
+
+export function computeUnrealizedPnl(
+  trade: SimulatorTrade,
+  currentPrice: number
+): { pnlUsdt: number; roePct: number } {
+  const entry = Number(trade.price_usdt || 0);
+  const qty = Number(trade.asset_amount || 0);
+  const margin = Number(trade.total_usdt || entry * qty);
+  if (entry <= 0 || qty <= 0 || currentPrice <= 0) {
+    return { pnlUsdt: 0, roePct: 0 };
+  }
+  const rawPnl =
+    trade.side === 'buy'
+      ? (currentPrice - entry) * qty
+      : (entry - currentPrice) * qty;
+  const roePct = margin > 0 ? (rawPnl / margin) * 100 : 0;
+  return {
+    pnlUsdt: Number(rawPnl.toFixed(4)),
+    roePct: Number(roePct.toFixed(2)),
+  };
 }
 
 export interface LeaderboardTrader {
@@ -291,9 +317,10 @@ export async function fetchUserSimulatorTrades(userId: string): Promise<Simulato
       .select('*')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
-      .limit(20);
+      .limit(50);
 
     if (!error && data) {
+      localStorage.setItem(LOCAL_TRADES_KEY(userId), JSON.stringify(data));
       return data as SimulatorTrade[];
     }
     const cached = localStorage.getItem(LOCAL_TRADES_KEY(userId));
@@ -400,19 +427,215 @@ export async function executeSimulatorTrade(
       asset_amount: Number(assetAmount.toFixed(6)),
       price_usdt: Number(priceUsdt.toFixed(6)),
       total_usdt: totalUsdt,
+      trade_type: 'spot',
+      status: 'closed',
+      close_price_usdt: Number(priceUsdt.toFixed(6)),
+      pnl_usdt: 0,
+      closed_at: new Date().toISOString(),
       created_at: new Date().toISOString(),
     };
 
     const existingLocalTrades = JSON.parse(localStorage.getItem(LOCAL_TRADES_KEY(userId)) || '[]');
     localStorage.setItem(
       LOCAL_TRADES_KEY(userId),
-      JSON.stringify([trade, ...existingLocalTrades].slice(0, 20))
+      JSON.stringify([trade, ...existingLocalTrades].slice(0, 50))
     );
 
     return { success: true, wallet: finalWallet, trade };
   } catch (err: any) {
     console.error('Simulator trade error:', err);
     return { success: false, error: err?.message || 'Trade failed.' };
+  }
+}
+
+export async function openSimulatorPosition(
+  userId: string,
+  wallet: TestnetWallet,
+  assetSymbol: TradeableAssetSymbol,
+  side: 'buy' | 'sell',
+  assetAmount: number,
+  entryPrice: number
+): Promise<{
+  success: boolean;
+  wallet?: TestnetWallet;
+  trade?: SimulatorTrade;
+  error?: string;
+}> {
+  if (!Number.isFinite(assetAmount) || assetAmount <= 0) {
+    return { success: false, error: 'Enter a valid positive amount.' };
+  }
+  if (!Number.isFinite(entryPrice) || entryPrice <= 0) {
+    return { success: false, error: 'Invalid market price.' };
+  }
+
+  const marginUsdt = Number((assetAmount * entryPrice).toFixed(6));
+  const currentUsdt = Number(wallet.balances?.['USDT-test'] || 0);
+
+  if (currentUsdt < marginUsdt) {
+    return { success: false, error: 'Insufficient USDT-test balance in your testnet wallet.' };
+  }
+
+  try {
+    const { data: rpcData, error: rpcError } = await supabase.rpc('open_testnet_position', {
+      p_user_id: userId,
+      p_asset_symbol: assetSymbol,
+      p_side: side,
+      p_asset_amount: Number(assetAmount.toFixed(6)),
+      p_entry_price: Number(entryPrice.toFixed(6)),
+    });
+
+    if (!rpcError && rpcData) {
+      if (rpcData.success) {
+        const updatedWallet = rpcData.wallet as TestnetWallet;
+        localStorage.setItem(LOCAL_WALLET_KEY(userId), JSON.stringify(updatedWallet));
+        return {
+          success: true,
+          wallet: updatedWallet,
+          trade: rpcData.trade as SimulatorTrade,
+        };
+      }
+      return { success: false, error: rpcData.error || 'Failed to open position.' };
+    }
+
+    if (rpcError && !isMissingRelationError(rpcError)) {
+      throw rpcError;
+    }
+
+    // Fallback when new RPC isn't installed yet
+    const nextUsdt = Number((currentUsdt - marginUsdt).toFixed(4));
+    const nextBalances = {
+      ...wallet.balances,
+      'USDT-test': nextUsdt,
+    };
+
+    const { data: updatedRow, error: updateErr } = await supabase
+      .from('testnet_wallets')
+      .update({ balances: nextBalances, updated_at: new Date().toISOString() })
+      .eq('user_id', userId)
+      .select('*')
+      .maybeSingle();
+
+    const finalWallet: TestnetWallet =
+      !updateErr && updatedRow
+        ? (updatedRow as TestnetWallet)
+        : { ...wallet, balances: nextBalances, updated_at: new Date().toISOString() };
+
+    localStorage.setItem(LOCAL_WALLET_KEY(userId), JSON.stringify(finalWallet));
+
+    const trade: SimulatorTrade = {
+      id: `sim-pos-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
+      user_id: userId,
+      asset_symbol: assetSymbol,
+      quote_symbol: 'USDT-test',
+      side,
+      asset_amount: Number(assetAmount.toFixed(6)),
+      price_usdt: Number(entryPrice.toFixed(6)),
+      total_usdt: marginUsdt,
+      trade_type: 'position',
+      status: 'open',
+      created_at: new Date().toISOString(),
+    };
+
+    const existingLocalTrades = JSON.parse(localStorage.getItem(LOCAL_TRADES_KEY(userId)) || '[]');
+    localStorage.setItem(
+      LOCAL_TRADES_KEY(userId),
+      JSON.stringify([trade, ...existingLocalTrades].slice(0, 50))
+    );
+
+    return { success: true, wallet: finalWallet, trade };
+  } catch (err: any) {
+    console.error('Open position error:', err);
+    return { success: false, error: err?.message || 'Failed to open position.' };
+  }
+}
+
+export async function closeSimulatorPosition(
+  userId: string,
+  wallet: TestnetWallet,
+  trade: SimulatorTrade,
+  closePrice: number
+): Promise<{
+  success: boolean;
+  wallet?: TestnetWallet;
+  trade?: SimulatorTrade;
+  error?: string;
+}> {
+  if (!Number.isFinite(closePrice) || closePrice <= 0) {
+    return { success: false, error: 'Invalid market price.' };
+  }
+  if (trade.status === 'closed') {
+    return { success: false, error: 'Trade is already closed.' };
+  }
+
+  try {
+    const { data: rpcData, error: rpcError } = await supabase.rpc('close_testnet_position', {
+      p_user_id: userId,
+      p_trade_id: trade.id,
+      p_close_price: Number(closePrice.toFixed(6)),
+    });
+
+    if (!rpcError && rpcData) {
+      if (rpcData.success) {
+        const updatedWallet = rpcData.wallet as TestnetWallet;
+        localStorage.setItem(LOCAL_WALLET_KEY(userId), JSON.stringify(updatedWallet));
+        return {
+          success: true,
+          wallet: updatedWallet,
+          trade: rpcData.trade as SimulatorTrade,
+        };
+      }
+      return { success: false, error: rpcData.error || 'Failed to close trade.' };
+    }
+
+    if (rpcError && !isMissingRelationError(rpcError)) {
+      throw rpcError;
+    }
+
+    // Fallback when new RPC isn't installed yet
+    const { pnlUsdt } = computeUnrealizedPnl(trade, closePrice);
+    const payout = Math.max(0, Number((Number(trade.total_usdt) + pnlUsdt).toFixed(4)));
+    const currentUsdt = Number(wallet.balances?.['USDT-test'] || 0);
+    const nextUsdt = Number((currentUsdt + payout).toFixed(4));
+
+    const nextBalances = {
+      ...wallet.balances,
+      'USDT-test': nextUsdt,
+    };
+
+    const { data: updatedRow, error: updateErr } = await supabase
+      .from('testnet_wallets')
+      .update({ balances: nextBalances, updated_at: new Date().toISOString() })
+      .eq('user_id', userId)
+      .select('*')
+      .maybeSingle();
+
+    const finalWallet: TestnetWallet =
+      !updateErr && updatedRow
+        ? (updatedRow as TestnetWallet)
+        : { ...wallet, balances: nextBalances, updated_at: new Date().toISOString() };
+
+    localStorage.setItem(LOCAL_WALLET_KEY(userId), JSON.stringify(finalWallet));
+
+    const closedTrade: SimulatorTrade = {
+      ...trade,
+      status: 'closed',
+      close_price_usdt: Number(closePrice.toFixed(6)),
+      pnl_usdt: Number(pnlUsdt.toFixed(6)),
+      closed_at: new Date().toISOString(),
+    };
+
+    const existingLocalTrades: SimulatorTrade[] = JSON.parse(
+      localStorage.getItem(LOCAL_TRADES_KEY(userId)) || '[]'
+    );
+    const updatedLocalTrades = existingLocalTrades.map((item) =>
+      item.id === trade.id ? closedTrade : item
+    );
+    localStorage.setItem(LOCAL_TRADES_KEY(userId), JSON.stringify(updatedLocalTrades));
+
+    return { success: true, wallet: finalWallet, trade: closedTrade };
+  } catch (err: any) {
+    console.error('Close position error:', err);
+    return { success: false, error: err?.message || 'Failed to close trade.' };
   }
 }
 
