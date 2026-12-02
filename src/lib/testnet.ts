@@ -190,7 +190,7 @@ const AMOUNT_RANGES: Record<TestnetTokenSymbol, [number, number]> = {
   'SOL-test': [1, 85],
 };
 
-function createDummyTransactionPool(count = 1000): TestnetTransaction[] {
+function createDummyTransactionPool(count = 2000): TestnetTransaction[] {
   const rng = mulberry32(20261201);
   const tokens: TestnetTokenSymbol[] = [
     'USDT-test',
@@ -237,7 +237,7 @@ function createDummyTransactionPool(count = 1000): TestnetTransaction[] {
   return pool;
 }
 
-export const DUMMY_TESTNET_TRANSACTIONS_POOL: TestnetTransaction[] = createDummyTransactionPool(1000);
+export const DUMMY_TESTNET_TRANSACTIONS_POOL: TestnetTransaction[] = createDummyTransactionPool(2000);
 
 export function pickRandomDummyTransactions(
   count: number,

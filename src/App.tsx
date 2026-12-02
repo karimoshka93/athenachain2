@@ -71,6 +71,7 @@ import SlotsGame from './components/SlotsGame';
 import SnakeGame from './components/SnakeGame';
 import ScratchGame from './components/ScratchGame';
 import TestnetPage from './components/TestnetPage';
+import TradingPage from './components/TradingPage';
 import heroVaultImg from './assets/images/athena_hero_vault_1794543262417.jpg';
 import goldEmblemImg from './assets/images/athena_gold_emblem_1794543263285.jpg';
 import restrictedCoreImg from './assets/images/athena_restricted_core_1794543263573.jpg';
@@ -233,7 +234,7 @@ const Icon = ({ name, className }: { name: string; className?: string }) => {
 };
 
 // --- Types ---
-type Tab = 'dashboard' | 'wallet' | 'tasks' | 'mainnet' | 'testnet' | 'more' | 'profile' | 'academy' | 'settings' | 'referral' | 'mainnet-checklist' | 'reservation';
+type Tab = 'dashboard' | 'wallet' | 'tasks' | 'mainnet' | 'testnet' | 'trading' | 'more' | 'profile' | 'academy' | 'settings' | 'referral' | 'mainnet-checklist' | 'reservation';
 
 interface Coin {
   id: string;
@@ -293,12 +294,77 @@ const TASKS = [
   },
   {
     id: 101,
-    title: 'Millioonaire Bot (Daily)',
+    title: 'Millioonaire',
+    titleKey: 'tasks.ad101Title',
+    descKey: 'tasks.ad101Desc',
+    defaultDesc: 'Earn 0.05 Gram for every friend you refer!',
     reward: 7,
     icon: <Icon name="send" className="w-5 h-5" />,
     link: 'https://t.me/Millioonaire_bot',
+    image: 'https://ik.imagekit.io/1pmef5gdh/Earn%200.05%20Gram%20Per%20Referral.png?updatedAt=1796205645227',
     frequency: 'Every 24 hours',
     isDaily: true,
+    isAdvertiser: true,
+    cooldownMs: 86400000
+  },
+  {
+    id: 102,
+    title: 'HamsterPi',
+    titleKey: 'tasks.ad102Title',
+    descKey: 'tasks.ad102Desc',
+    defaultDesc: 'Pi-powered global rewards ecosystem',
+    reward: 7,
+    icon: <Icon name="gem" className="w-5 h-5" />,
+    link: 'https://landing.freelancerscrypto.workers.dev',
+    image: 'https://ik.imagekit.io/1pmef5gdh/dee2ee53-7917-4324-828b-8c0f0e70a6ee.png',
+    frequency: 'Every 24 hours',
+    isDaily: true,
+    isAdvertiser: true,
+    cooldownMs: 86400000
+  },
+  {
+    id: 103,
+    title: 'FLC Ecosystem',
+    titleKey: 'tasks.ad103Title',
+    descKey: 'tasks.ad103Desc',
+    defaultDesc: "The Freelancers' Community · 1 FLC = $1.1 · 1,000,000 FLC · Mine, hire & get paid",
+    reward: 7,
+    icon: <Icon name="megaphone" className="w-5 h-5" />,
+    link: 'https://freelancerscrypto-org.freelancerscrypto.workers.dev',
+    image: 'https://ik.imagekit.io/1pmef5gdh/photo_2026-12-02_11-47-04.jpg?updatedAt=1796205399898',
+    frequency: 'Every 24 hours',
+    isDaily: true,
+    isAdvertiser: true,
+    cooldownMs: 86400000
+  },
+  {
+    id: 104,
+    title: 'Hamster Kingdoms',
+    titleKey: 'tasks.ad104Title',
+    descKey: 'tasks.ad104Desc',
+    defaultDesc: 'Join now and build your kingdom',
+    reward: 7,
+    icon: <Icon name="trophy" className="w-5 h-5" />,
+    link: 'https://t.me/Hkingdoms_bot',
+    image: 'https://ik.imagekit.io/1pmef5gdh/Hamster%20Kingdoms_%20Join%20Now.png?updatedAt=1796205717046',
+    frequency: 'Every 24 hours',
+    isDaily: true,
+    isAdvertiser: true,
+    cooldownMs: 86400000
+  },
+  {
+    id: 105,
+    title: 'Skillora AI',
+    titleKey: 'tasks.ad105Title',
+    descKey: 'tasks.ad105Desc',
+    defaultDesc: 'The Intelligent Work Economy · Powered by Pi Network',
+    reward: 7,
+    icon: <Icon name="rocket" className="w-5 h-5" />,
+    link: 'https://skillora-ai-delta.vercel.app',
+    image: 'https://ik.imagekit.io/1pmef5gdh/Skillora%20AI_%20Pi-Powered%20Global%20Economy.png?updatedAt=1796205464893',
+    frequency: 'Every 24 hours',
+    isDaily: true,
+    isAdvertiser: true,
     cooldownMs: 86400000
   },
 ];
@@ -1187,6 +1253,7 @@ const TasksTab = ({
   const [errorMessages, setErrorMessages] = useState<Record<number, string>>({});
   const [visitedTasks, setVisitedTasks] = useState<number[]>([]);
   const [completingTaskId, setCompletingTaskId] = useState<number | null>(null);
+  const [brokenImages, setBrokenImages] = useState<Record<number, boolean>>({});
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
@@ -1226,146 +1293,267 @@ const TasksTab = ({
     }
   };
 
+  const coreTasks = TASKS.filter((task) => !(task as any).isAdvertiser);
+  const advertiserTasks = TASKS.filter((task) => !!(task as any).isAdvertiser);
+
+  const getTaskState = (task: any) => {
+    let isCompleted = completedTasks.includes(task.id);
+    const isHourly = !!task.isHourly;
+    const isDaily = !!task.isDaily;
+    const cooldownMs = task.cooldownMs || (isHourly ? 3600000 : isDaily ? 86400000 : 0);
+    const isRecurring = cooldownMs > 0;
+    let remainingSeconds = 0;
+
+    if (isRecurring) {
+      const lastDone = localStorage.getItem(`last_done_${task.id}`);
+      const lastDoneMs = lastDone ? parseInt(lastDone, 10) : 0;
+      if (lastDoneMs > 0 && !Number.isNaN(lastDoneMs)) {
+        const remainingMs = Math.max(0, cooldownMs - (nowMs - lastDoneMs));
+        remainingSeconds = Math.ceil(remainingMs / 1000);
+      }
+      if (isCompleted && remainingSeconds === 0) {
+        isCompleted = false;
+      }
+    }
+
+    return { isCompleted, isHourly, isDaily, isRecurring, remainingSeconds };
+  };
+
   return (
-    <div className="flex flex-col gap-6 pb-28 max-w-2xl">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-bold text-gold-gradient">{t('tasks.title')}</h1>
-        <p className="text-gray-400 text-sm">{t('tasks.earnPointsDesc')}</p>
-      </header>
+    <div className="flex flex-col gap-8 pb-28 max-w-5xl">
+      <div className="flex flex-col gap-6 max-w-2xl">
+        <header className="flex flex-col gap-1">
+          <h1 className="font-display text-2xl font-bold text-gold-gradient">{t('tasks.title')}</h1>
+          <p className="text-gray-400 text-sm">{t('tasks.earnPointsDesc')}</p>
+        </header>
 
-      <div className="flex flex-col gap-3">
-        {TASKS.map((task) => {
-          let isCompleted = completedTasks.includes(task.id);
-          const isHourly = !!(task as any).isHourly;
-          const isDaily = !!(task as any).isDaily;
-          const cooldownMs = (task as any).cooldownMs || (isHourly ? 3600000 : isDaily ? 86400000 : 0);
-          const isRecurring = cooldownMs > 0;
-          let remainingSeconds = 0;
-          
-          if (isRecurring) {
-            const lastDone = localStorage.getItem(`last_done_${task.id}`);
-            const lastDoneMs = lastDone ? parseInt(lastDone, 10) : 0;
-            if (lastDoneMs > 0 && !Number.isNaN(lastDoneMs)) {
-              const remainingMs = Math.max(0, cooldownMs - (nowMs - lastDoneMs));
-              remainingSeconds = Math.ceil(remainingMs / 1000);
-            }
-            if (isCompleted && remainingSeconds === 0) {
-              isCompleted = false;
-            }
-          }
+        <div className="flex flex-col gap-3">
+          {coreTasks.map((task) => {
+            const { isCompleted, isHourly, isDaily, isRecurring, remainingSeconds } = getTaskState(task);
+            const needsCode = !!(task as any).requiredCode;
+            const isVisited = visitedTasks.includes(task.id);
+            const taskTitle = task.id === 8 ? t('tasks.watchAdTitle') : task.title;
+            const taskFreq = isHourly ? t('tasks.every1Hour') : isDaily ? t('tasks.every24Hours') : task.frequency;
+            const openLabel = isVisited ? t('tasks.revisitBtn') : t('tasks.watchAdBtn');
 
-          const needsCode = !!(task as any).requiredCode;
-          const isVisited = visitedTasks.includes(task.id);
-          const taskTitle = task.id === 8 ? t('tasks.watchAdTitle') : task.id === 101 ? t('tasks.dailyBotTitle') : task.title;
-          const taskFreq = isHourly ? t('tasks.every1Hour') : isDaily ? t('tasks.every24Hours') : task.frequency;
-          const openLabel = isVisited
-            ? t('tasks.revisitBtn')
-            : task.id === 101
-              ? t('tasks.visitBotBtn')
-              : t('tasks.watchAdBtn');
-
-          return (
-            <div 
-              key={task.id} 
-              className={`obsidian-surface rounded-2xl p-5 flex flex-col gap-4 group transition-all border ${
-                isCompleted ? 'opacity-85 border-emerald-500/30' : 'border-gold/25 hover:border-gold/50'
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-4 min-w-0 flex-1">
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors shrink-0 border ${
-                    isCompleted ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400' : 'bg-gold/10 border-gold/25 text-gold'
-                  }`}>
-                    {isCompleted ? <ShieldCheck className="w-5 h-5" /> : task.icon}
+            return (
+              <div 
+                key={task.id} 
+                className={`obsidian-surface rounded-2xl p-5 flex flex-col gap-4 group transition-all border ${
+                  isCompleted ? 'opacity-85 border-emerald-500/30' : 'border-gold/25 hover:border-gold/50'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-4 min-w-0 flex-1">
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors shrink-0 border ${
+                      isCompleted ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400' : 'bg-gold/10 border-gold/25 text-gold'
+                    }`}>
+                      {isCompleted ? <ShieldCheck className="w-5 h-5" /> : task.icon}
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className={`font-display font-bold text-sm sm:text-base ${isCompleted ? 'text-gray-300' : 'text-white'}`}>
+                        {taskTitle}
+                      </span>
+                      <span className={`${isCompleted ? 'text-emerald-400' : 'text-gold'} text-xs font-mono tabular-nums font-bold mt-0.5`}>
+                        {isCompleted ? t('tasks.rewarded') : `+${task.reward} ${t('tasks.pointsUnit')}`} · <span className="text-gray-400 font-sans font-normal">{taskFreq}</span>
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className={`font-display font-bold text-sm sm:text-base ${isCompleted ? 'text-gray-300' : 'text-white'}`}>
-                      {taskTitle}
-                    </span>
-                    <span className={`${isCompleted ? 'text-emerald-400' : 'text-gold'} text-xs font-mono tabular-nums font-bold mt-0.5`}>
-                      {isCompleted ? t('tasks.rewarded') : `+${task.reward} ${t('tasks.pointsUnit')}`} · <span className="text-gray-400 font-sans font-normal">{taskFreq}</span>
-                    </span>
-                  </div>
+                  
+                  {isCompleted ? (
+                    <div className="flex flex-col items-end gap-1.5 shrink-0">
+                      {isRecurring && remainingSeconds > 0 ? (
+                        <div className="bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 px-3.5 py-2 rounded-xl flex items-center gap-2">
+                          <Clock className="w-4 h-4 text-emerald-400 shrink-0" />
+                          <span className="text-[11px] font-semibold uppercase tracking-wider">{t('tasks.nextIn')}</span>
+                          <span className="font-mono tabular-nums font-bold text-sm text-white" dir="ltr">
+                            {formatCooldownTimer(remainingSeconds)}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="bg-emerald-500/15 text-emerald-400 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                          {t('tasks.doneBtn')}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex gap-2 shrink-0">
+                      {!needsCode && isVisited && (
+                        <button 
+                          onClick={async () => {
+                            setCompletingTaskId(task.id);
+                            await onCompleteTask(task.id, task.reward);
+                            setVisitedTasks(prev => prev.filter(id => id !== task.id));
+                            setNowMs(Date.now());
+                            setCompletingTaskId(null);
+                          }}
+                          disabled={completingTaskId === task.id}
+                          className="min-h-[44px] bg-emerald-500 text-black px-4 py-2 rounded-xl text-xs font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                        >
+                          {completingTaskId === task.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : `${t('tasks.claimBtn')} +${task.reward}`}
+                        </button>
+                      )}
+                      <a 
+                        href={task.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => handleMarkVisited(task.id)}
+                        className={`min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap inline-flex items-center justify-center ${
+                          !needsCode && isVisited
+                            ? 'bg-white/10 text-gray-300 hover:bg-white/15'
+                            : 'bg-gold-gradient text-black hover:brightness-110 shadow-lg shadow-gold/15'
+                        }`}
+                      >
+                        {needsCode ? 'Go' : openLabel}
+                      </a>
+                    </div>
+                  )}
                 </div>
-                
-                {isCompleted ? (
-                  <div className="flex flex-col items-end gap-1.5 shrink-0">
-                    {isRecurring && remainingSeconds > 0 ? (
-                      <div className="bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 px-3.5 py-2 rounded-xl flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-emerald-400 shrink-0" />
-                        <span className="text-[11px] font-semibold uppercase tracking-wider">{t('tasks.nextIn')}</span>
+
+                {!isCompleted && needsCode && (
+                  <div className="flex flex-col gap-2 mt-2 pt-4 border-t border-white/10">
+                    <p className="text-[11px] text-gray-400 uppercase font-semibold tracking-wider">Enter Verification Code</p>
+                    <div className="flex gap-2">
+                      <input 
+                        type="text"
+                        value={taskCodes[task.id] || ''}
+                        onChange={(e) => setTaskCodes(prev => ({ ...prev, [task.id]: e.target.value }))}
+                        placeholder="Enter code from video..."
+                        className="flex-1 min-h-[44px] bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-gold/50 transition-colors"
+                      />
+                      <button 
+                        onClick={() => handleVerify(task)}
+                        disabled={completingTaskId === task.id}
+                        className="min-h-[44px] bg-gold-gradient text-black font-bold px-6 py-2 rounded-xl text-sm hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+                      >
+                        {completingTaskId === task.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Verify'}
+                      </button>
+                    </div>
+                    {errorMessages[task.id] && (
+                      <p className="text-red-400 text-xs font-medium">{errorMessages[task.id]}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="font-display text-lg font-bold text-white">{t('tasks.advertisersTitle')}</h2>
+          <p className="text-gray-400 text-sm">{t('tasks.advertisersSubtitle')}</p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {advertiserTasks.map((ad: any) => {
+            const { isCompleted, remainingSeconds } = getTaskState(ad);
+            const isVisited = visitedTasks.includes(ad.id);
+            const adTitle = ad.titleKey ? t(ad.titleKey) : ad.title;
+            const adDesc = ad.descKey ? t(ad.descKey) : ad.defaultDesc;
+            const openLabel = isVisited ? t('tasks.revisitBtn') : t('tasks.visitBotBtn');
+
+            return (
+              <article
+                key={ad.id}
+                className={`obsidian-surface rounded-2xl overflow-hidden flex flex-col border transition-all ${
+                  isCompleted ? 'opacity-85 border-emerald-500/30' : 'border-white/10 hover:border-gold/40'
+                }`}
+              >
+                <div className="relative aspect-square w-full bg-[#090d16] overflow-hidden border-b border-white/10">
+                  {ad.image && !brokenImages[ad.id] ? (
+                    <img
+                      src={ad.image}
+                      alt={adTitle}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      onError={() => setBrokenImages((prev) => ({ ...prev, [ad.id]: true }))}
+                      className="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center bg-gradient-to-br from-[#121826] to-[#0a0d14]">
+                      <div className="w-12 h-12 rounded-2xl bg-gold/10 border border-gold/25 flex items-center justify-center text-gold">
+                        {ad.icon}
+                      </div>
+                      <span className="font-display font-bold text-base text-white">{adTitle}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-4 flex-1 flex flex-col justify-between gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <h3 className="font-display font-bold text-base text-white leading-snug">
+                      {adTitle}
+                    </h3>
+                    <p className="text-xs text-gray-400 leading-relaxed">
+                      {adDesc}
+                    </p>
+                    <p className={`text-xs font-mono tabular-nums font-bold pt-1 ${isCompleted ? 'text-emerald-400' : 'text-gold'}`}>
+                      {isCompleted ? t('tasks.rewarded') : `+${ad.reward} ${t('tasks.pointsUnit')}`} ·{' '}
+                      <span className="text-gray-400 font-sans font-normal">{t('tasks.every24Hours')}</span>
+                    </p>
+                  </div>
+
+                  {isCompleted ? (
+                    remainingSeconds > 0 ? (
+                      <div className="min-h-[44px] w-full bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 px-4 py-2 rounded-xl flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4 text-emerald-400 shrink-0" />
+                          <span className="text-xs font-semibold">{t('tasks.nextIn')}</span>
+                        </div>
                         <span className="font-mono tabular-nums font-bold text-sm text-white" dir="ltr">
                           {formatCooldownTimer(remainingSeconds)}
                         </span>
                       </div>
                     ) : (
-                      <div className="bg-emerald-500/15 text-emerald-400 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                      <div className="min-h-[44px] w-full bg-emerald-500/15 text-emerald-400 px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center">
                         {t('tasks.doneBtn')}
                       </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="flex gap-2 shrink-0">
-                    {!needsCode && isVisited && (
-                      <button 
-                        onClick={async () => {
-                          setCompletingTaskId(task.id);
-                          await onCompleteTask(task.id, task.reward);
-                          setVisitedTasks(prev => prev.filter(id => id !== task.id));
-                          setNowMs(Date.now());
-                          setCompletingTaskId(null);
-                        }}
-                        disabled={completingTaskId === task.id}
-                        className="min-h-[44px] bg-emerald-500 text-black px-4 py-2 rounded-xl text-xs font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                    )
+                  ) : (
+                    <div className="flex items-center gap-2 pt-1">
+                      {isVisited && (
+                        <button
+                          onClick={async () => {
+                            setCompletingTaskId(ad.id);
+                            await onCompleteTask(ad.id, ad.reward);
+                            setVisitedTasks((prev) => prev.filter((id) => id !== ad.id));
+                            setNowMs(Date.now());
+                            setCompletingTaskId(null);
+                          }}
+                          disabled={completingTaskId === ad.id}
+                          className="min-h-[44px] flex-1 bg-emerald-500 text-black px-4 py-2 rounded-xl text-xs font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                        >
+                          {completingTaskId === ad.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            `${t('tasks.claimBtn')} +${ad.reward}`
+                          )}
+                        </button>
+                      )}
+                      <a
+                        href={ad.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => handleMarkVisited(ad.id)}
+                        className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap inline-flex items-center justify-center gap-1.5 ${
+                          isVisited
+                            ? 'bg-white/10 text-gray-200 hover:bg-white/15 shrink-0'
+                            : 'w-full bg-gold-gradient text-black hover:brightness-110 shadow-lg shadow-gold/15'
+                        }`}
                       >
-                        {completingTaskId === task.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : `${t('tasks.claimBtn')} +${task.reward}`}
-                      </button>
-                    )}
-                    <a 
-                      href={task.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => handleMarkVisited(task.id)}
-                      className={`min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap inline-flex items-center justify-center ${
-                        !needsCode && isVisited
-                          ? 'bg-white/10 text-gray-300 hover:bg-white/15'
-                          : 'bg-gold-gradient text-black hover:brightness-110 shadow-lg shadow-gold/15'
-                      }`}
-                    >
-                      {needsCode ? 'Go' : openLabel}
-                    </a>
-                  </div>
-                )}
-              </div>
-
-              {!isCompleted && needsCode && (
-                <div className="flex flex-col gap-2 mt-2 pt-4 border-t border-white/10">
-                  <p className="text-[11px] text-gray-400 uppercase font-semibold tracking-wider">Enter Verification Code</p>
-                  <div className="flex gap-2">
-                    <input 
-                      type="text"
-                      value={taskCodes[task.id] || ''}
-                      onChange={(e) => setTaskCodes(prev => ({ ...prev, [task.id]: e.target.value }))}
-                      placeholder="Enter code from video..."
-                      className="flex-1 min-h-[44px] bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-gold/50 transition-colors"
-                    />
-                    <button 
-                      onClick={() => handleVerify(task)}
-                      disabled={completingTaskId === task.id}
-                      className="min-h-[44px] bg-gold-gradient text-black font-bold px-6 py-2 rounded-xl text-sm hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer"
-                    >
-                      {completingTaskId === task.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Verify'}
-                    </button>
-                  </div>
-                  {errorMessages[task.id] && (
-                    <p className="text-red-400 text-xs font-medium">{errorMessages[task.id]}</p>
+                        <span>{openLabel}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                      </a>
+                    </div>
                   )}
                 </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 };
@@ -2998,7 +3186,7 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
     {
       title: t('common.trading') || 'Trading',
       items: [
-        { name: t('common.spotTrading') || 'Spot Trading', internalName: 'Spot Trading', icon: <BarChart2 className="w-5 h-5" /> },
+        { name: t('common.spotTrading') || 'Spot Trading', internalName: 'Spot Trading', icon: <BarChart2 className="w-5 h-5" />, isActive: true },
         { name: t('common.futures') || 'Futures', internalName: 'Futures', icon: <TrendingUp className="w-5 h-5" /> },
         { name: t('common.p2p') || 'P2P Trading', internalName: 'P2P Trading', icon: <ArrowRightLeft className="w-5 h-5" /> },
         { name: t('common.convert') || 'Convert', internalName: 'Convert', icon: <RefreshCw className="w-5 h-5" /> },
@@ -3079,6 +3267,7 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
                   if (item.internalName === 'Referral') onKYCClick('referral');
                   if (item.internalName === 'Mainnet Checklist') onKYCClick('mainnet-checklist');
                   if (item.internalName === 'Testnet') onKYCClick('testnet');
+                  if (item.internalName === 'Spot Trading') onKYCClick('trading');
                   if (item.isGame) {
                     if ((item as any).isPaused) {
                       alert("This game is temporarily paused for maintenance. Please check back later.");
@@ -4728,7 +4917,8 @@ const renderContent = () => {
         );
       case 'mainnet': return <MainnetTab onOpenTestnet={() => setActiveTab('testnet')} />;
       case 'testnet': return <TestnetPage user={user!} onBack={() => setActiveTab('mainnet')} />;
-      case 'more': return <MoreTab userId={user?.id || ''} onBalanceUpdate={loadUserData} onLogout={handleLogout} onKYCClick={(tab?: string) => setActiveTab(tab === 'academy' ? 'academy' : tab === 'profile' ? 'profile' : tab === 'settings' ? 'settings' : tab === 'referral' ? 'referral' : tab === 'mainnet-checklist' ? 'mainnet-checklist' : tab === 'testnet' ? 'testnet' : 'kyc')} />;
+      case 'trading': return <TradingPage user={user!} onBack={() => setActiveTab('more')} onGoToTestnet={() => setActiveTab('testnet')} />;
+      case 'more': return <MoreTab userId={user?.id || ''} onBalanceUpdate={loadUserData} onLogout={handleLogout} onKYCClick={(tab?: string) => setActiveTab(tab === 'academy' ? 'academy' : tab === 'profile' ? 'profile' : tab === 'settings' ? 'settings' : tab === 'referral' ? 'referral' : tab === 'mainnet-checklist' ? 'mainnet-checklist' : tab === 'testnet' ? 'testnet' : tab === 'trading' ? 'trading' : 'kyc')} />;
       default: 
         return (
           <Dashboard 

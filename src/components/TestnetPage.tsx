@@ -311,7 +311,7 @@ export const TestnetPage: React.FC<TestnetPageProps> = ({ user, onBack }) => {
               </h2>
               <p className="text-sm text-gray-400 leading-relaxed max-w-xl">
                 {t('testnet.createDesc') ||
-                  'Generate a unique ATH-20 wallet address (0x... format) pre-loaded with dummy testnet tokens so you can send and receive transfers across registered testnet wallets.'}
+                  'Generate a unique ATH-20 wallet address (0x... format) pre-loaded with testnet tokens so you can send and receive transfers across registered testnet wallets.'}
               </p>
 
               <div className="pt-2">
@@ -497,7 +497,7 @@ export const TestnetPage: React.FC<TestnetPageProps> = ({ user, onBack }) => {
             </h3>
             <p className="text-xs text-gray-400">
               {t('testnet.networkHistoryDesc') ||
-                'Latest 10 transactions from the 1,000+ ATH-20 testnet ledger'}
+                'Latest 10 confirmed ATH-20 testnet transactions'}
             </p>
           </div>
 
@@ -842,7 +842,7 @@ export const TestnetPage: React.FC<TestnetPageProps> = ({ user, onBack }) => {
 
             <p className="text-xs text-gray-400 leading-relaxed">
               {t('testnet.receiveDesc') ||
-                'Share this ATH-20 address with any registered user on Athena Chain Testnet to receive USDT-test, XRP-test, ATH-test, and other dummy tokens.'}
+                'Share this ATH-20 address with any registered user on Athena Chain Testnet to receive USDT-test, XRP-test, ATH-test, and other testnet tokens.'}
             </p>
 
             <div className="w-full grid grid-cols-2 gap-3">
