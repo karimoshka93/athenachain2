@@ -1414,7 +1414,7 @@ export const TradingPage: React.FC<TradingPageProps> = ({ user, onBack, onGoToTe
                   <span className="text-gray-400">{t('trading.yourRankLabel') || 'Your Rank'}:</span>
                   {myRank.ranked && myRank.rank !== null ? (
                     <span className="font-mono tabular-nums font-bold text-gold" dir="ltr">
-                      #{myRank.rank} / {myRank.total_traders}
+                      #{myRank.rank}
                     </span>
                   ) : (
                     <span className="font-semibold text-gray-300">
