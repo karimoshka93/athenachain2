@@ -72,6 +72,7 @@ import SnakeGame from './components/SnakeGame';
 import ScratchGame from './components/ScratchGame';
 import TestnetPage from './components/TestnetPage';
 import TradingPage from './components/TradingPage';
+import XrpAirdropPage from './components/XrpAirdropPage';
 import heroVaultImg from './assets/images/athena_hero_vault_1794543262417.jpg';
 import goldEmblemImg from './assets/images/athena_gold_emblem_1794543263285.jpg';
 import restrictedCoreImg from './assets/images/athena_restricted_core_1794543263573.jpg';
@@ -234,7 +235,7 @@ const Icon = ({ name, className }: { name: string; className?: string }) => {
 };
 
 // --- Types ---
-type Tab = 'dashboard' | 'wallet' | 'tasks' | 'mainnet' | 'testnet' | 'trading' | 'more' | 'profile' | 'academy' | 'settings' | 'referral' | 'mainnet-checklist' | 'reservation';
+type Tab = 'dashboard' | 'wallet' | 'tasks' | 'mainnet' | 'testnet' | 'trading' | 'xrp-airdrop' | 'more' | 'profile' | 'academy' | 'settings' | 'referral' | 'mainnet-checklist' | 'reservation';
 
 interface Coin {
   id: string;
@@ -291,6 +292,28 @@ const TASKS = [
     isHourly: true,
     cooldownMs: 3600000,
     isRed: true
+  },
+  {
+    id: 201,
+    title: 'Watch the latest updates',
+    titleKey: 'tasks.watchUpdatesTitle',
+    reward: 10,
+    icon: <Icon name="youtube" className="w-5 h-5" />,
+    link: 'https://www.youtube.com/@DigitalGold25',
+    frequency: 'Every 24 hours',
+    isDaily: true,
+    cooldownMs: 86400000
+  },
+  {
+    id: 202,
+    title: 'Follow the latest news',
+    titleKey: 'tasks.followNewsTitle',
+    reward: 10,
+    icon: <Icon name="send" className="w-5 h-5" />,
+    link: 'https://t.me/digitalgold2025',
+    frequency: 'Every 24 hours',
+    isDaily: true,
+    cooldownMs: 86400000
   },
   {
     id: 101,
@@ -516,7 +539,8 @@ const Dashboard = ({
   onCollectPoints,
   isWaitingForPointsAd,
   isCollectingPoints,
-  pointsMessage
+  pointsMessage,
+  onOpenXrpAirdrop
 }: { 
   onViewAll: () => void, 
   onClaim: (amount: number) => void,
@@ -534,7 +558,8 @@ const Dashboard = ({
   onCollectPoints: () => void,
   isWaitingForPointsAd: boolean,
   isCollectingPoints: boolean,
-  pointsMessage: { type: 'success' | 'error', text: string } | null
+  pointsMessage: { type: 'success' | 'error', text: string } | null,
+  onOpenXrpAirdrop: () => void
 }) => {
   const { t } = useTranslation();
   const [minedAmount, setMinedAmount] = useState(0);
@@ -716,14 +741,27 @@ const Dashboard = ({
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onProfileClick}
-          className="min-h-[44px] px-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-gray-200 flex items-center gap-2 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-        >
-          <UserIcon className="w-4 h-4 text-gold" />
-          <span className="hidden sm:inline">{t('common.accountBtn')}</span>
-        </button>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenXrpAirdrop}
+            aria-label={t('xrpAirdrop.title') || 'XRP Airdrop'}
+            className="min-h-[44px] px-3.5 rounded-xl bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-gold/25 border border-gold/60 text-white shadow-[0_0_22px_rgba(232,193,90,0.45)] hover:shadow-[0_0_28px_rgba(249,115,22,0.65)] hover:border-gold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            <Trophy className="w-4 h-4 text-gold drop-shadow-[0_0_8px_rgba(232,193,90,0.9)]" />
+            <span className="text-xs font-extrabold text-amber-300 tracking-wide">
+              {t('dashboard.hot') || 'Hot'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={onProfileClick}
+            className="min-h-[44px] px-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-gray-200 flex items-center gap-2 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            <UserIcon className="w-4 h-4 text-gold" />
+            <span className="hidden sm:inline">{t('common.accountBtn')}</span>
+          </button>
+        </div>
       </header>
 
       {deferredPrompt && (
@@ -1332,9 +1370,18 @@ const TasksTab = ({
             const { isCompleted, isHourly, isDaily, isRecurring, remainingSeconds } = getTaskState(task);
             const needsCode = !!(task as any).requiredCode;
             const isVisited = visitedTasks.includes(task.id);
-            const taskTitle = task.id === 8 ? t('tasks.watchAdTitle') : task.title;
+            const taskTitle =
+              task.id === 8
+                ? t('tasks.watchAdTitle')
+                : (task as any).titleKey
+                  ? t((task as any).titleKey)
+                  : task.title;
             const taskFreq = isHourly ? t('tasks.every1Hour') : isDaily ? t('tasks.every24Hours') : task.frequency;
-            const openLabel = isVisited ? t('tasks.revisitBtn') : t('tasks.watchAdBtn');
+            const openLabel = isVisited
+              ? t('tasks.revisitBtn')
+              : task.id === 8
+                ? t('tasks.watchAdBtn')
+                : t('tasks.visitBotBtn') || 'Open Link';
 
             return (
               <div 
@@ -4828,6 +4875,7 @@ const renderContent = () => {
             isWaitingForPointsAd={isWaitingForPointsAd}
             isCollectingPoints={isCollectingPoints}
             pointsMessage={pointsMessage}
+            onOpenXrpAirdrop={() => setActiveTab('xrp-airdrop')}
           />
         );
       case 'wallet': 
@@ -4923,6 +4971,7 @@ const renderContent = () => {
       case 'mainnet': return <MainnetTab onOpenTestnet={() => setActiveTab('testnet')} />;
       case 'testnet': return <TestnetPage user={user!} onBack={() => setActiveTab('mainnet')} />;
       case 'trading': return <TradingPage user={user!} onBack={() => setActiveTab('more')} onGoToTestnet={() => setActiveTab('testnet')} />;
+      case 'xrp-airdrop': return <XrpAirdropPage user={user!} username={profileUsername} userPoints={userPoints} onBack={() => setActiveTab('dashboard')} />;
       case 'more': return <MoreTab userId={user?.id || ''} onBalanceUpdate={loadUserData} onLogout={handleLogout} onKYCClick={(tab?: string) => setActiveTab(tab === 'academy' ? 'academy' : tab === 'profile' ? 'profile' : tab === 'settings' ? 'settings' : tab === 'referral' ? 'referral' : tab === 'mainnet-checklist' ? 'mainnet-checklist' : tab === 'testnet' ? 'testnet' : tab === 'trading' ? 'trading' : 'kyc')} />;
       default: 
         return (
@@ -4944,6 +4993,7 @@ const renderContent = () => {
             isWaitingForPointsAd={isWaitingForPointsAd}
             isCollectingPoints={isCollectingPoints}
             pointsMessage={pointsMessage}
+            onOpenXrpAirdrop={() => setActiveTab('xrp-airdrop')}
           />
         );
     }
