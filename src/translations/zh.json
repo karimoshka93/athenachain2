@@ -1506,7 +1506,7 @@
     "scoreboardTitle": "竞技场记分牌",
     "stadiumHeader": "实时竞技场记分牌",
     "noEndDate": "长期进行 · 无截止日期",
-    "refreshEvery6h": "每6小时更新",
+    "refreshEvery6h": "每6小时 GMT 更新 (00, 06, 12, 18)",
     "lastSyncLabel": "上次同步",
     "top3Headline": "竞技场前三名",
     "pointsBasisNote": "按任务与挖矿累计积分排名",
@@ -1515,7 +1515,7 @@
     "secondPlace": "第2名",
     "thirdPlace": "第3名",
     "yourRankLabel": "您的当前排名",
-    "pendingNextSync": "已报名 · 等待下一次6小时更新",
+    "pendingNextSync": "已报名 · 等待下一次 GMT 刷新",
     "completeStepsToRank": "完成以下3个步骤即可参赛",
     "yourPointsLabel": "您的积分",
     "contestStepsTitle": "如何参与 100,000 XRP 空投",
@@ -1544,12 +1544,13 @@
     "eligibleStatus": "已参赛",
     "rule1": "奖池共 100,000 XRP，本活动不设固定结束日期。",
     "rule2": "排名根据通过任务和挖矿功能累计的总积分决定。",
-    "rule3": "记分牌每6小时更新一次，以保持平台数据高效运行。",
+    "rule3": "记分牌统一在每6小时固定 GMT 时间（00:00、06:00、12:00、18:00）更新，以高效利用平台数据。",
     "rule4": "您在 X 上的评论（含用户名）和转发须保持公开，且 XRP 网络地址须准确无误。",
     "agreeCheckboxLabel": "我同意 100,000 XRP 空投条款，并确认提供的 X 链接和 XRP 网络地址准确无误。",
     "completeEntryBtn": "同意并完成报名",
     "mustAgreeError": "请同意活动条款与条件。",
     "entryConfirmed": "报名已确认！您的积分现已参与 100,000 XRP 奖池角逐。",
-    "step3Error": "无法确认参赛资格。"
+    "step3Error": "无法确认参赛资格。",
+    "nextSyncLabel": "下次"
   }
 }

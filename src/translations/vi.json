@@ -1506,7 +1506,7 @@
     "scoreboardTitle": "Bảng Điểm Đấu Trường",
     "stadiumHeader": "Bảng Điểm Trực Tiếp",
     "noEndDate": "Đang diễn ra · Không ngày kết thúc",
-    "refreshEvery6h": "Cập nhật mỗi 6 giờ",
+    "refreshEvery6h": "Cập nhật mỗi 6 giờ GMT (00, 06, 12, 18)",
     "lastSyncLabel": "Lần cuối",
     "top3Headline": "Top 3 Dẫn Đầu Đấu Trường",
     "pointsBasisNote": "Xếp hạng theo điểm Nhiệm vụ & Khai thác",
@@ -1515,7 +1515,7 @@
     "secondPlace": "Hạng 2",
     "thirdPlace": "Hạng 3",
     "yourRankLabel": "Thứ hạng của bạn",
-    "pendingNextSync": "Đã tham gia · Chờ đồng bộ 6 giờ tới",
+    "pendingNextSync": "Đã tham gia · Chờ làm mới GMT tiếp theo",
     "completeStepsToRank": "Hoàn thành 3 bước bên dưới để tham gia",
     "yourPointsLabel": "Điểm của bạn",
     "contestStepsTitle": "Cách tham gia Airdrop 100.000 XRP",
@@ -1544,12 +1544,13 @@
     "eligibleStatus": "Đã tham gia",
     "rule1": "Tổng cộng 100.000 XRP sẽ được trao thưởng; cuộc thi không có ngày kết thúc cố định.",
     "rule2": "Thứ hạng được tính theo tổng điểm tích lũy từ Nhiệm vụ và Khai thác.",
-    "rule3": "Bảng xếp hạng cập nhật mỗi 6 giờ để tối ưu dữ liệu.",
+    "rule3": "Bảng xếp hạng cập nhật cố định mỗi 6 giờ GMT (00:00, 06:00, 12:00, 18:00) cho tất cả người dùng để tối ưu dữ liệu.",
     "rule4": "Bình luận (gồm tên người dùng) và bài đăng lại trên X phải công khai, địa chỉ XRP phải chính xác.",
     "agreeCheckboxLabel": "Tôi đồng ý với điều khoản của Airdrop 100.000 XRP và xác nhận liên kết X cùng địa chỉ XRP là chính xác.",
     "completeEntryBtn": "Đồng ý & Hoàn tất",
     "mustAgreeError": "Vui lòng đồng ý với điều khoản cuộc thi.",
     "entryConfirmed": "Đã xác nhận tham gia! Điểm của bạn đang tranh thưởng 100.000 XRP.",
-    "step3Error": "Không thể xác nhận tham gia."
+    "step3Error": "Không thể xác nhận tham gia.",
+    "nextSyncLabel": "Tiếp theo"
   }
 }

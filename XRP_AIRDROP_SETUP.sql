@@ -78,7 +78,7 @@ CREATE POLICY "Authenticated users can read top 3 or own ranking"
     TO authenticated
     USING (rank <= 3 OR auth.uid() = user_id);
 
--- 3. Internal snapshot builder (runs at most once every 6 hours, or when cache is empty)
+-- 3. Internal snapshot builder (runs at fixed 6-hour GMT windows: 00:00, 06:00, 12:00, 18:00 GMT)
 CREATE OR REPLACE FUNCTION public.refresh_xrp_airdrop_rankings_if_due()
 RETURNS TIMESTAMP WITH TIME ZONE AS $$
 DECLARE
@@ -86,7 +86,14 @@ DECLARE
     v_has_rows BOOLEAN;
     v_has_eligible BOOLEAN;
     v_now TIMESTAMP WITH TIME ZONE := NOW();
+    v_utc_now TIMESTAMP WITHOUT TIME ZONE;
+    v_window_hour INTEGER;
+    v_window_start TIMESTAMP WITH TIME ZONE;
 BEGIN
+    v_utc_now := v_now AT TIME ZONE 'UTC';
+    v_window_hour := (EXTRACT(HOUR FROM v_utc_now)::INTEGER / 6) * 6;
+    v_window_start := (DATE_TRUNC('day', v_utc_now) + (v_window_hour || ' hours')::INTERVAL) AT TIME ZONE 'UTC';
+
     SELECT last_synced_at INTO v_last_synced
     FROM public.xrp_airdrop_cache_meta
     WHERE id = 1;
@@ -100,7 +107,7 @@ BEGIN
     ) INTO v_has_eligible;
 
     IF v_last_synced IS NOT NULL
-       AND v_last_synced > v_now - INTERVAL '6 hours'
+       AND v_last_synced >= v_window_start
        AND (v_has_rows OR NOT v_has_eligible) THEN
         RETURN v_last_synced;
     END IF;
@@ -235,17 +242,24 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- 5. Read Scoreboard RPC (Returns strictly Top 3 + caller's own rank; never total count)
+-- 5. Read Scoreboard RPC (Returns strictly Top 3 + caller's own rank; fixed 6h GMT schedule)
 CREATE OR REPLACE FUNCTION public.get_xrp_airdrop_scoreboard(p_user_id UUID)
 RETURNS json AS $$
 DECLARE
     v_synced_at TIMESTAMP WITH TIME ZONE;
+    v_utc_now TIMESTAMP WITHOUT TIME ZONE;
+    v_window_hour INTEGER;
+    v_next_sync TIMESTAMP WITH TIME ZONE;
     v_top3 JSONB;
     v_my_rank INTEGER;
     v_my_points BIGINT;
     v_live_points BIGINT;
 BEGIN
     v_synced_at := public.refresh_xrp_airdrop_rankings_if_due();
+
+    v_utc_now := NOW() AT TIME ZONE 'UTC';
+    v_window_hour := (EXTRACT(HOUR FROM v_utc_now)::INTEGER / 6) * 6;
+    v_next_sync := ((DATE_TRUNC('day', v_utc_now) + (v_window_hour || ' hours')::INTERVAL) + INTERVAL '6 hours') AT TIME ZONE 'UTC';
 
     SELECT COALESCE(
         jsonb_agg(
@@ -277,7 +291,7 @@ BEGIN
         'my_snapshot_points', COALESCE(v_my_points, COALESCE(v_live_points, 0)),
         'my_live_points', COALESCE(v_live_points, 0),
         'last_synced_at', v_synced_at,
-        'next_sync_at', v_synced_at + INTERVAL '6 hours'
+        'next_sync_at', v_next_sync
     );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;

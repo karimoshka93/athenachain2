@@ -1506,7 +1506,7 @@
     "scoreboardTitle": "Tableau des scores",
     "stadiumHeader": "Tableau de l’Arène en direct",
     "noEndDate": "En cours · Sans date de fin",
-    "refreshEvery6h": "Mise à jour toutes les 6 h",
+    "refreshEvery6h": "Mise à jour toutes les 6 h GMT (00, 06, 12, 18)",
     "lastSyncLabel": "Dernière sync",
     "top3Headline": "Top 3 des leaders",
     "pointsBasisNote": "Classé selon les points Tâches & Minage",
@@ -1515,7 +1515,7 @@
     "secondPlace": "2e place",
     "thirdPlace": "3e place",
     "yourRankLabel": "Votre rang",
-    "pendingNextSync": "Inscrit · Prochaine sync sous 6 h",
+    "pendingNextSync": "Inscrit · Prochaine synchro GMT",
     "completeStepsToRank": "Complétez les 3 étapes ci-dessous pour participer",
     "yourPointsLabel": "Vos points",
     "contestStepsTitle": "Comment participer à l’Airdrop de 100 000 XRP",
@@ -1544,12 +1544,13 @@
     "eligibleStatus": "Inscrit",
     "rule1": "Un total de 100 000 XRP sera distribué ; ce concours n’a pas de date de fin.",
     "rule2": "Le classement est basé sur les points cumulés via les Tâches et le Minage.",
-    "rule3": "Le classement est actualisé toutes les 6 heures pour optimiser les données.",
+    "rule3": "Le classement est actualisé toutes les 6 h GMT (00:00, 06:00, 12:00, 18:00) pour tous afin d’optimiser les données.",
     "rule4": "Votre commentaire (avec nom d’utilisateur) et votre republication X doivent rester publics et votre adresse XRP exacte.",
     "agreeCheckboxLabel": "J’accepte les conditions de l’Airdrop 100 000 XRP et je confirme l’exactitude de mon lien X et de mon adresse XRP.",
     "completeEntryBtn": "Accepter et valider",
     "mustAgreeError": "Veuillez accepter les conditions du concours.",
     "entryConfirmed": "Participation confirmée ! Vos points concourent pour les 100 000 XRP.",
-    "step3Error": "Impossible de confirmer la participation."
+    "step3Error": "Impossible de confirmer la participation.",
+    "nextSyncLabel": "Prochaine"
   }
 }

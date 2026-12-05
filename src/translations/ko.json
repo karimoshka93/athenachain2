@@ -1506,7 +1506,7 @@
     "scoreboardTitle": "아레나 스코어보드",
     "stadiumHeader": "라이브 아레나 스코어보드",
     "noEndDate": "진행 중 · 종료일 미정",
-    "refreshEvery6h": "6시간마다 갱신",
+    "refreshEvery6h": "6시간마다 GMT 갱신 (00, 06, 12, 18)",
     "lastSyncLabel": "최근 동기화",
     "top3Headline": "아레나 TOP 3 리더",
     "pointsBasisNote": "작업 및 채굴 포인트 기준 순위",
@@ -1515,7 +1515,7 @@
     "secondPlace": "2위",
     "thirdPlace": "3위",
     "yourRankLabel": "내 아레나 순위",
-    "pendingNextSync": "참가 완료 · 다음 6시간 갱신 대기",
+    "pendingNextSync": "참가 완료 · 다음 GMT 갱신 대기",
     "completeStepsToRank": "아래 3단계를 모두 완료해 참가하세요",
     "yourPointsLabel": "내 포인트",
     "contestStepsTitle": "100,000 XRP 에어드랍 참가 방법",
@@ -1544,12 +1544,13 @@
     "eligibleStatus": "참가 완료",
     "rule1": "총 100,000 XRP가 상금으로 분배되며 정해진 종료일이 없습니다.",
     "rule2": "순위는 작업과 채굴 기능으로 누적된 총 포인트로 결정됩니다.",
-    "rule3": "데이터 효율을 위해 스코어보드는 6시간마다 갱신됩니다.",
+    "rule3": "데이터 효율을 위해 모든 사용자에게 스코어보드가 고정 6시간 GMT(00:00, 06:00, 12:00, 18:00)마다 갱신됩니다.",
     "rule4": "X 댓글(사용자 이름 포함)과 리포스트는 공개 상태여야 하며 XRP 주소가 정확해야 합니다.",
     "agreeCheckboxLabel": "100,000 XRP 에어드랍 약관에 동의하며 X 링크와 XRP 네트워크 주소가 정확함을 확인합니다.",
     "completeEntryBtn": "동의 및 참가 완료",
     "mustAgreeError": "대회 약관에 동의해 주세요.",
     "entryConfirmed": "참가가 확정되었습니다! 이제 100,000 XRP 풀에 도전합니다.",
-    "step3Error": "참가 확정에 실패했습니다."
+    "step3Error": "참가 확정에 실패했습니다.",
+    "nextSyncLabel": "다음"
   }
 }

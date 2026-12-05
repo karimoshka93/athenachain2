@@ -1506,7 +1506,7 @@
     "scoreboardTitle": "Arena Skor Tablosu",
     "stadiumHeader": "Canlı Arena Skor Tablosu",
     "noEndDate": "Devam Ediyor · Bitiş Tarihi Yok",
-    "refreshEvery6h": "6 saatte bir güncellenir",
+    "refreshEvery6h": "6 saatte bir GMT güncellemesi (00, 06, 12, 18)",
     "lastSyncLabel": "Son güncelleme",
     "top3Headline": "Arena İlk 3 Lider",
     "pointsBasisNote": "Görev ve Madencilik puanlarına göre sıralanır",
@@ -1515,7 +1515,7 @@
     "secondPlace": "2. Sıra",
     "thirdPlace": "3. Sıra",
     "yourRankLabel": "Arena Sıranız",
-    "pendingNextSync": "Kayıtlı · Sonraki 6 saat güncellemesi bekleniyor",
+    "pendingNextSync": "Kayıtlı · Sonraki GMT yenilemesi bekleniyor",
     "completeStepsToRank": "Katılmak için aşağıdaki 3 adımı tamamlayın",
     "yourPointsLabel": "Puanınız",
     "contestStepsTitle": "100.000 XRP Airdrop’a Nasıl Katılınır",
@@ -1544,12 +1544,13 @@
     "eligibleStatus": "Katıldı",
     "rule1": "Toplam 100.000 XRP dağıtılacaktır; yarışmanın belirli bir bitiş tarihi yoktur.",
     "rule2": "Sıralamalar Görevler ve Madencilik ile toplanan toplam puanlara göre belirlenir.",
-    "rule3": "Veri kullanımını verimli tutmak için skor tablosu her 6 saatte bir güncellenir.",
+    "rule3": "Skor tablosu tüm kullanıcılar için sabit 6 saatlik GMT (00:00, 06:00, 12:00, 18:00) dilimlerinde güncellenir.",
     "rule4": "X yorumunuz (kullanıcı adınızla) ve repostunuz herkese açık, XRP adresiniz doğru olmalıdır.",
     "agreeCheckboxLabel": "100.000 XRP Airdrop şartlarını kabul ediyorum; X bağlantımın ve XRP ağ adresimin doğru olduğunu onaylıyorum.",
     "completeEntryBtn": "Onayla ve Katılımı Tamamla",
     "mustAgreeError": "Lütfen yarışma şartlarını kabul edin.",
     "entryConfirmed": "Katılım onaylandı! Puanlarınız 100.000 XRP havuzu için yarışıyor.",
-    "step3Error": "Katılım onaylanamadı."
+    "step3Error": "Katılım onaylanamadı.",
+    "nextSyncLabel": "Sonraki"
   }
 }

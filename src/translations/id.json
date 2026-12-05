@@ -1506,7 +1506,7 @@
     "scoreboardTitle": "Papan Skor Arena",
     "stadiumHeader": "Papan Skor Langsung",
     "noEndDate": "Berlangsung · Tanpa Batas Waktu",
-    "refreshEvery6h": "Diperbarui tiap 6 jam",
+    "refreshEvery6h": "Diperbarui tiap 6 jam GMT (00, 06, 12, 18)",
     "lastSyncLabel": "Sinkron terakhir",
     "top3Headline": "3 Pemimpin Teratas Arena",
     "pointsBasisNote": "Peringkat berdasarkan Poin Tugas & Mining",
@@ -1515,7 +1515,7 @@
     "secondPlace": "Peringkat 2",
     "thirdPlace": "Peringkat 3",
     "yourRankLabel": "Peringkat Anda",
-    "pendingNextSync": "Terdaftar · Menunggu sinkron 6 jam",
+    "pendingNextSync": "Terdaftar · Menunggu pembaruan GMT berikutnya",
     "completeStepsToRank": "Selesaikan 3 langkah di bawah untuk ikut",
     "yourPointsLabel": "Poin Anda",
     "contestStepsTitle": "Cara Mengikuti Airdrop 100.000 XRP",
@@ -1544,12 +1544,13 @@
     "eligibleStatus": "Terdaftar",
     "rule1": "Total 100.000 XRP akan dibagikan; kontes ini tidak memiliki tanggal berakhir.",
     "rule2": "Peringkat ditentukan dari total poin yang dikumpulkan melalui Tugas dan fitur Mining.",
-    "rule3": "Papan skor diperbarui setiap 6 jam agar penggunaan data efisien.",
+    "rule3": "Papan skor diperbarui setiap 6 jam GMT (00:00, 06:00, 12:00, 18:00) untuk semua pengguna agar data efisien.",
     "rule4": "Komentar (termasuk username) dan repost X harus publik, serta alamat jaringan XRP harus akurat.",
     "agreeCheckboxLabel": "Saya menyetujui syarat & ketentuan Airdrop 100.000 XRP dan memastikan tautan X serta alamat XRP saya benar.",
     "completeEntryBtn": "Setuju & Selesaikan",
     "mustAgreeError": "Harap setujui syarat dan ketentuan kontes.",
     "entryConfirmed": "Pendaftaran dikonfirmasi! Poin Anda kini bersaing memperebutkan 100.000 XRP.",
-    "step3Error": "Gagal mengonfirmasi pendaftaran."
+    "step3Error": "Gagal mengonfirmasi pendaftaran.",
+    "nextSyncLabel": "Berikutnya"
   }
 }

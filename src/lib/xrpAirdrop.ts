@@ -245,24 +245,46 @@ export async function acceptXrpAirdropTerms(
   }
 }
 
+export function getGmt6HourWindow(nowMs = Date.now()): {
+  windowStartMs: number;
+  nextWindowMs: number;
+} {
+  const now = new Date(nowMs);
+  const windowStartHour = Math.floor(now.getUTCHours() / 6) * 6;
+  const windowStartMs = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
+    windowStartHour,
+    0,
+    0,
+    0
+  );
+  return {
+    windowStartMs,
+    nextWindowMs: windowStartMs + SCOREBOARD_CACHE_TTL_MS,
+  };
+}
+
 export async function fetchXrpAirdropScoreboard(
   userId: string,
   userPointsFallback: number,
   options?: { forceCheck?: boolean }
 ): Promise<XrpScoreboardData> {
-  // Check client-side 6-hour cache first to keep read/egress cost minimal
+  const { windowStartMs, nextWindowMs } = getGmt6HourWindow();
+
+  // Cache is valid strictly within the current fixed 6-hour GMT window (00:00, 06:00, 12:00, 18:00 GMT)
   if (!options?.forceCheck) {
     try {
       const rawCache = localStorage.getItem(SCOREBOARD_LOCAL_KEY(userId));
       if (rawCache) {
         const parsed = JSON.parse(rawCache) as { fetchedAt: number; payload: XrpScoreboardData };
-        const nextSyncMs = parsed.payload?.next_sync_at
-          ? new Date(parsed.payload.next_sync_at).getTime()
-          : parsed.fetchedAt + SCOREBOARD_CACHE_TTL_MS;
-        if (Date.now() < nextSyncMs && Date.now() - parsed.fetchedAt < SCOREBOARD_CACHE_TTL_MS) {
+        const nowMs = Date.now();
+        if (parsed.fetchedAt >= windowStartMs && nowMs < nextWindowMs) {
           return {
             ...parsed.payload,
             my_live_points: userPointsFallback,
+            next_sync_at: new Date(nextWindowMs).toISOString(),
           };
         }
       }
@@ -277,8 +299,8 @@ export async function fetchXrpAirdropScoreboard(
     });
 
     if (!error && data) {
-      const nowIso = new Date().toISOString();
-      const nextIso = new Date(Date.now() + SCOREBOARD_CACHE_TTL_MS).toISOString();
+      const fallbackSyncIso = new Date(windowStartMs).toISOString();
+      const fixedNextIso = new Date(nextWindowMs).toISOString();
       const payload: XrpScoreboardData = {
         top3: Array.isArray(data.top3)
           ? data.top3.slice(0, 3).map((item: any) => ({
@@ -292,8 +314,8 @@ export async function fetchXrpAirdropScoreboard(
           data.my_rank !== null && data.my_rank !== undefined ? Number(data.my_rank) : null,
         my_snapshot_points: Number(data.my_snapshot_points ?? userPointsFallback ?? 0),
         my_live_points: Number(data.my_live_points ?? userPointsFallback ?? 0),
-        last_synced_at: String(data.last_synced_at || nowIso),
-        next_sync_at: String(data.next_sync_at || nextIso),
+        last_synced_at: String(data.last_synced_at || fallbackSyncIso),
+        next_sync_at: String(data.next_sync_at || fixedNextIso),
       };
 
       localStorage.setItem(
@@ -310,14 +332,12 @@ export async function fetchXrpAirdropScoreboard(
     console.warn('Error fetching XRP airdrop scoreboard:', err);
   }
 
-  const nowIso = new Date().toISOString();
-  const nextIso = new Date(Date.now() + SCOREBOARD_CACHE_TTL_MS).toISOString();
   return {
     top3: [],
     my_rank: null,
     my_snapshot_points: userPointsFallback,
     my_live_points: userPointsFallback,
-    last_synced_at: nowIso,
-    next_sync_at: nextIso,
+    last_synced_at: new Date(windowStartMs).toISOString(),
+    next_sync_at: new Date(nextWindowMs).toISOString(),
   };
 }

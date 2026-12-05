@@ -1506,7 +1506,7 @@
     "scoreboardTitle": "アリーナスコアボード",
     "stadiumHeader": "ライブスコアボード",
     "noEndDate": "開催中 · 終了日なし",
-    "refreshEvery6h": "6時間ごとに更新",
+    "refreshEvery6h": "6時間ごと GMT 更新 (00, 06, 12, 18)",
     "lastSyncLabel": "最終同期",
     "top3Headline": "トップ3 リーダー",
     "pointsBasisNote": "タスク＆マイニング獲得ポイント順",
@@ -1515,7 +1515,7 @@
     "secondPlace": "2位",
     "thirdPlace": "3位",
     "yourRankLabel": "あなたの順位",
-    "pendingNextSync": "登録済み · 次回6時間更新待ち",
+    "pendingNextSync": "登録済み · 次回GMT更新待ち",
     "completeStepsToRank": "下の3ステップを完了して参加",
     "yourPointsLabel": "保有ポイント",
     "contestStepsTitle": "100,000 XRP エアドロップ参加手順",
@@ -1544,12 +1544,13 @@
     "eligibleStatus": "参加済み",
     "rule1": "合計100,000 XRPが配布されます。本コンテストに終了日はありません。",
     "rule2": "順位はタスクとマイニングで貯めた合計ポイントで決まります。",
-    "rule3": "通信負荷を抑えるため、順位は6時間ごとに更新されます。",
+    "rule3": "全ユーザー共通で6時間ごと（00:00, 06:00, 12:00, 18:00 GMT）に順位が更新されます。",
     "rule4": "Xのコメント（ユーザー名記載）とリポストは公開状態とし、正確なXRPアドレスをご登録ください。",
     "agreeCheckboxLabel": "100,000 XRPエアドロップ規約に同意し、XリンクとXRPアドレスが正確であることを確認します。",
     "completeEntryBtn": "同意して参加を完了",
     "mustAgreeError": "コンテスト規約に同意してください。",
     "entryConfirmed": "参加が確定しました！100,000 XRP賞金プールへの挑戦が開始されました。",
-    "step3Error": "参加を確定できませんでした。"
+    "step3Error": "参加を確定できませんでした。",
+    "nextSyncLabel": "次回"
   }
 }

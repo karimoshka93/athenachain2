@@ -275,11 +275,13 @@ export const XrpAirdropPage: React.FC<XrpAirdropPageProps> = ({
     setSavingStep3(false);
   };
 
-  const formatSyncTime = (iso?: string) => {
-    if (!iso) return '--:--';
+  const formatGmtTime = (iso?: string) => {
+    if (!iso) return '--:-- GMT';
     const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return '--:--';
-    return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    if (Number.isNaN(d.getTime())) return '--:-- GMT';
+    const hh = String(d.getUTCHours()).padStart(2, '0');
+    const mm = String(d.getUTCMinutes()).padStart(2, '0');
+    return `${hh}:${mm} GMT`;
   };
 
   const podiumSlots = [1, 2, 3].map((slotRank) => {
@@ -357,9 +359,9 @@ export const XrpAirdropPage: React.FC<XrpAirdropPageProps> = ({
                 <span>{t('xrpAirdrop.noEndDate') || 'Ongoing · No Set End Date'}</span>
               </div>
               <div className="text-[11px] text-gray-400 font-mono tabular-nums" dir="ltr">
-                {t('xrpAirdrop.refreshEvery6h') || 'Updates every 6h'} ·{' '}
-                {t('xrpAirdrop.lastSyncLabel') || 'Last sync'}:{' '}
-                {formatSyncTime(scoreboard?.last_synced_at)}
+                {t('xrpAirdrop.refreshEvery6h') || 'Updates every 6h GMT (00, 06, 12, 18)'} ·{' '}
+                {t('xrpAirdrop.nextSyncLabel') || 'Next'}:{' '}
+                {formatGmtTime(scoreboard?.next_sync_at)}
               </div>
             </div>
           </div>

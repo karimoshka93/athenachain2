@@ -1506,7 +1506,7 @@
     "scoreboardTitle": "Marcador de la Arena",
     "stadiumHeader": "Marcador en Vivo",
     "noEndDate": "En curso · Sin fecha límite",
-    "refreshEvery6h": "Se actualiza cada 6 h",
+    "refreshEvery6h": "Actualización cada 6 h GMT (00, 06, 12, 18)",
     "lastSyncLabel": "Última sinc.",
     "top3Headline": "Top 3 Líderes de la Arena",
     "pointsBasisNote": "Clasificado por puntos de Tareas y Minería",
@@ -1515,7 +1515,7 @@
     "secondPlace": "2.º puesto",
     "thirdPlace": "3.er puesto",
     "yourRankLabel": "Tu rango en la Arena",
-    "pendingNextSync": "Inscrito · Pendiente de sinc. de 6 h",
+    "pendingNextSync": "Inscrito · Pendiente de próxima sinc. GMT",
     "completeStepsToRank": "Completa los 3 pasos abajo para participar",
     "yourPointsLabel": "Tus puntos",
     "contestStepsTitle": "Cómo participar en el Airdrop de 100,000 XRP",
@@ -1544,12 +1544,13 @@
     "eligibleStatus": "Inscrito",
     "rule1": "Se distribuirán 100,000 XRP en premios; el concurso no tiene fecha de finalización.",
     "rule2": "El ranking se determina por los puntos acumulados en Tareas y Minería.",
-    "rule3": "El marcador se actualiza cada 6 horas para optimizar el uso de datos.",
+    "rule3": "El marcador se actualiza cada 6 horas GMT (00:00, 06:00, 12:00, 18:00) para todos para optimizar el uso de datos.",
     "rule4": "Tu comentario (con tu usuario) y repost en X deben ser públicos, y tu dirección XRP correcta.",
     "agreeCheckboxLabel": "Acepto los términos y condiciones del Airdrop de 100,000 XRP y confirmo que mi enlace de X y dirección XRP son correctos.",
     "completeEntryBtn": "Aceptar y completar",
     "mustAgreeError": "Debes aceptar los términos y condiciones.",
     "entryConfirmed": "¡Inscripción confirmada! Ya compites por los 100,000 XRP.",
-    "step3Error": "No se pudo confirmar la inscripción."
+    "step3Error": "No se pudo confirmar la inscripción.",
+    "nextSyncLabel": "Próxima"
   }
 }

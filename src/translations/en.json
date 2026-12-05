@@ -1506,7 +1506,7 @@
     "scoreboardTitle": "Arena Scoreboard",
     "stadiumHeader": "Live Arena Scoreboard",
     "noEndDate": "Ongoing · No Set End Date",
-    "refreshEvery6h": "Updates every 6h",
+    "refreshEvery6h": "Updates every 6h GMT (00, 06, 12, 18)",
     "lastSyncLabel": "Last sync",
     "top3Headline": "Top 3 Arena Leaders",
     "pointsBasisNote": "Ranked by Tasks & Mining Points",
@@ -1515,7 +1515,7 @@
     "secondPlace": "2nd Place",
     "thirdPlace": "3rd Place",
     "yourRankLabel": "Your Arena Rank",
-    "pendingNextSync": "Enrolled · Pending next 6h sync",
+    "pendingNextSync": "Enrolled · Pending next GMT refresh",
     "completeStepsToRank": "Complete all 3 steps below to enter",
     "yourPointsLabel": "Your Points",
     "contestStepsTitle": "How to Enter the 100,000 XRP Airdrop",
@@ -1544,12 +1544,13 @@
     "eligibleStatus": "Entered",
     "rule1": "A total of 100,000 XRP will be distributed as prizes; this contest has no set end date.",
     "rule2": "Rankings are determined by total points accumulated through Tasks and the Mining feature.",
-    "rule3": "Scoreboard rankings update every 6 hours to keep platform data usage efficient.",
+    "rule3": "Scoreboard rankings update every 6 hours GMT (00:00, 06:00, 12:00, 18:00) for all users to keep platform data usage efficient.",
     "rule4": "Your comment (including your Athena Chain username) and repost on X must remain public, and your XRP Network address must be accurate.",
     "agreeCheckboxLabel": "I agree to the 100,000 XRP Airdrop terms and conditions and confirm my X link and XRP network address are accurate.",
     "completeEntryBtn": "Agree & Complete Entry",
     "mustAgreeError": "Please agree to the contest terms and conditions.",
     "entryConfirmed": "Contest entry confirmed! Your points are now competing for the 100,000 XRP prize pool.",
-    "step3Error": "Could not confirm contest entry."
+    "step3Error": "Could not confirm contest entry.",
+    "nextSyncLabel": "Next"
   }
 }
