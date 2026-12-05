@@ -107,7 +107,7 @@ BEGIN
 
     -- Acquire non-blocking transaction advisory lock so concurrent calls do not double-scan
     IF pg_try_advisory_xact_lock(9042026) THEN
-        DELETE FROM public.xrp_airdrop_rankings;
+        DELETE FROM public.xrp_airdrop_rankings WHERE user_id IS NOT NULL;
 
         INSERT INTO public.xrp_airdrop_rankings (user_id, rank, username, points, synced_at)
         SELECT
