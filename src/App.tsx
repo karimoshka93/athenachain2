@@ -70,12 +70,18 @@ import SpinWheel from './components/SpinWheel';
 import SlotsGame from './components/SlotsGame';
 import SnakeGame from './components/SnakeGame';
 import ScratchGame from './components/ScratchGame';
+import PepeCaveGame from './components/PepeCaveGame';
 import TestnetPage from './components/TestnetPage';
 import TradingPage from './components/TradingPage';
 import XrpAirdropPage from './components/XrpAirdropPage';
 import heroVaultImg from './assets/images/athena_hero_vault_1794543262417.jpg';
 import goldEmblemImg from './assets/images/athena_gold_emblem_1794543263285.jpg';
 import restrictedCoreImg from './assets/images/athena_restricted_core_1794543263573.jpg';
+import gameWheelImg from './assets/images/game_wheel_backdrop_1796911316579.jpg';
+import gameSlotsImg from './assets/images/game_slots_emblem_1796911316569.jpg';
+import gameScratchImg from './assets/images/game_scratch_vault_1796911318179.jpg';
+import gameSnakeImg from './assets/images/game_snake_emblem_1796911317260.jpg';
+import gamePepeImg from './assets/images/game_pepe_cavern_1796911318115.jpg';
 
 const APP_LOGO_URL = 'https://ik.imagekit.io/7e0zp2ext/GLD.png?updatedAt=1772483693392';
 
@@ -3251,12 +3257,12 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
     {
       title: t('common.games') || 'Games',
       items: [
-        { name: t('common.wheel') || 'Wheel of Fortune', internalName: 'Wheel of Fortune', icon: <Zap className="w-5 h-5" />, isGame: true, gameType: 'wheel' },
-        { name: t('common.slots') || 'Athena Slots', internalName: 'Athena Slots', icon: <Trophy className="w-5 h-5" />, isGame: true, gameType: 'slots' },
-        { name: t('more.scratchCards'), internalName: 'Scratch Cards', icon: <Gem className="w-5 h-5 text-gold" />, isGame: true, gameType: 'scratch' },
+        { name: t('common.wheel') || 'Wheel of Fortune', internalName: 'Wheel of Fortune', icon: <Zap className="w-5 h-5" />, coverImg: gameWheelImg, subtitle: '2h · Points & Crypto', isGame: true, gameType: 'wheel' },
+        { name: t('common.slots') || 'Athena Slots', internalName: 'Athena Slots', icon: <Trophy className="w-5 h-5" />, coverImg: gameSlotsImg, subtitle: '2h · Jackpot', isGame: true, gameType: 'slots' },
+        { name: t('more.scratchCards'), internalName: 'Scratch Cards', icon: <Gem className="w-5 h-5 text-gold" />, coverImg: gameScratchImg, subtitle: '1h · 1–100 Pts', isGame: true, gameType: 'scratch' },
         { name: 'MAHJONG', internalName: 'Mahjong', icon: <Gamepad2 className="w-5 h-5 text-gold" />, isGame: true, gameType: 'mahjong', isPaused: true },
-        { name: 'SNAKE MINER', internalName: 'Snake Miner', icon: <Gamepad2 className="w-5 h-5 text-green-500" />, isGame: true, gameType: 'snake-game' },
-        { name: 'PEPE CAVE', internalName: 'PEPE CAVE', icon: <Gamepad2 className="w-5 h-5 text-green-400" />, isGame: true, gameType: 'pepe-cave' },
+        { name: 'SNAKE MINER', internalName: 'Snake Miner', icon: <Gamepad2 className="w-5 h-5 text-green-500" />, coverImg: gameSnakeImg, subtitle: '6h · Earn XRP', isGame: true, gameType: 'snake-game' },
+        { name: 'PEPE CAVE', internalName: 'PEPE CAVE', icon: <Gamepad2 className="w-5 h-5 text-green-400" />, coverImg: gamePepeImg, subtitle: '4h GMT · 10K PEPE', isGame: true, gameType: 'pepe-cave' },
         { name: t('common.crash') || 'Crash Game', internalName: 'Crash Game', icon: <TrendingUp className="w-5 h-5" /> },
       ]
     },
@@ -3280,6 +3286,7 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
   ];
 
   const [showInstallGuide, setShowInstallGuide] = useState(false);
+  const [pausedNotice, setPausedNotice] = useState<string | null>(null);
   const [browserInfo, setBrowserInfo] = useState({ isIOS: false, isAndroid: false, isChrome: false });
 
   useEffect(() => {
@@ -3298,66 +3305,109 @@ const MoreTab = ({ userId, onBalanceUpdate, onLogout, onKYCClick }: { userId: st
         <p className="text-gray-400 text-sm">{t('more.description') || 'Explore the Athena ecosystem'}</p>
       </header>
 
+      {pausedNotice && (
+        <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 px-4 py-2.5 text-xs text-amber-200 flex items-center justify-between gap-2">
+          <span>{pausedNotice}</span>
+          <button
+            type="button"
+            onClick={() => setPausedNotice(null)}
+            className="text-amber-300 font-bold hover:text-white cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {sections.map((section, idx) => (
         <div key={idx} className="flex flex-col gap-4">
           <h3 className="text-gray-400 text-[11px] uppercase font-semibold tracking-[0.16em] ml-1">{section.title}</h3>
           <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-3">
-            {section.items.map((item, itemIdx) => (
-              <div 
-                key={itemIdx} 
-                onClick={() => {
-                  if (item.isInstall) setShowInstallGuide(true);
-                  if (item.internalName === 'KYC') onKYCClick();
-                  if (item.internalName === 'Profile') (onKYCClick as any)('profile');
-                  if (item.internalName === 'Settings') (onKYCClick as any)('settings');
-                  if (item.internalName === 'Academy') onKYCClick('academy');
-                  if (item.internalName === 'Referral') onKYCClick('referral');
-                  if (item.internalName === 'Mainnet Checklist') onKYCClick('mainnet-checklist');
-                  if (item.internalName === 'Testnet') onKYCClick('testnet');
-                  if (item.internalName === 'Spot Trading') onKYCClick('trading');
-                  if (item.isGame) {
-                    if ((item as any).isPaused) {
-                      alert("This game is temporarily paused for maintenance. Please check back later.");
-                      return;
+            {section.items.map((item, itemIdx) => {
+              const coverImg = (item as any).coverImg as string | undefined;
+              const subtitle = (item as any).subtitle as string | undefined;
+
+              return (
+                <div
+                  key={itemIdx}
+                  onClick={() => {
+                    if (item.isInstall) setShowInstallGuide(true);
+                    if (item.internalName === 'KYC') onKYCClick();
+                    if (item.internalName === 'Profile') (onKYCClick as any)('profile');
+                    if (item.internalName === 'Settings') (onKYCClick as any)('settings');
+                    if (item.internalName === 'Academy') onKYCClick('academy');
+                    if (item.internalName === 'Referral') onKYCClick('referral');
+                    if (item.internalName === 'Mainnet Checklist') onKYCClick('mainnet-checklist');
+                    if (item.internalName === 'Testnet') onKYCClick('testnet');
+                    if (item.internalName === 'Spot Trading') onKYCClick('trading');
+                    if (item.isGame) {
+                      if ((item as any).isPaused) {
+                        setPausedNotice('This game is temporarily paused for maintenance. Please check back later.');
+                        return;
+                      }
+                      if (item.gameType === 'wheel') setShowWheel(true);
+                      if (item.gameType === 'slots') setShowSlots(true);
+                      if (item.gameType === 'pepe-cave') setShowPepeCave(true);
+                      if (item.gameType === 'snake-game') setShowSnakeGame(true);
+                      if (item.gameType === 'scratch') setShowScratch(true);
                     }
-                    if (item.gameType === 'wheel') setShowWheel(true);
-                    if (item.gameType === 'slots') setShowSlots(true);
-                    if (item.gameType === 'pepe-cave') setShowPepeCave(true);
-                    if (item.gameType === 'snake-game') setShowSnakeGame(true);
-                    if (item.gameType === 'scratch') setShowScratch(true);
-                  }
-                }}
-                className={`obsidian-surface flex flex-col items-center justify-center gap-2.5 p-4 rounded-2xl border transition-all relative group min-h-[104px] ${
-                  (item as any).isPaused
-                    ? 'border-white/5 opacity-45 grayscale cursor-not-allowed'
-                    : (item.isInstall || item.isGame || item.isActive)
-                      ? 'border-white/10 hover:border-gold/40 cursor-pointer'
-                      : 'border-white/5 opacity-55 grayscale cursor-pointer'
-                }`}
-              >
-                {(item as any).isNew && (
-                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-1.5 bg-[#07090E] text-[10px] font-black uppercase tracking-[0.18em] text-[#FF3B30] drop-shadow-[0_0_10px_rgba(255,59,48,0.95)] whitespace-nowrap pointer-events-none">
-                    {t('common.new') || 'NEW'}
+                  }}
+                  className={`obsidian-surface flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border transition-all relative group min-h-[112px] overflow-hidden ${
+                    (item as any).isPaused
+                      ? 'border-white/5 opacity-45 grayscale cursor-not-allowed'
+                      : (item.isInstall || item.isGame || item.isActive)
+                        ? 'border-white/10 hover:border-gold/55 cursor-pointer'
+                        : 'border-white/5 opacity-55 grayscale cursor-pointer'
+                  }`}
+                >
+                  {coverImg && (
+                    <>
+                      <img
+                        src={coverImg}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-50 group-hover:scale-105 transition-all duration-300 pointer-events-none"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-[#07090E]/95 via-[#07090E]/65 to-[#07090E]/45 pointer-events-none"
+                      />
+                    </>
+                  )}
+                  {(item as any).isNew && (
+                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-1.5 bg-[#07090E] text-[10px] font-black uppercase tracking-[0.18em] text-[#FF3B30] drop-shadow-[0_0_10px_rgba(255,59,48,0.95)] whitespace-nowrap pointer-events-none z-10">
+                      {t('common.new') || 'NEW'}
+                    </span>
+                  )}
+                  {coverImg ? (
+                    <div className="relative z-10 w-11 h-11 rounded-xl overflow-hidden border border-gold/45 shadow-md">
+                      <img src={coverImg} alt={item.name} className="w-full h-full object-cover" />
+                    </div>
+                  ) : (
+                    <div className={`relative z-10 w-11 h-11 rounded-xl flex items-center justify-center border ${
+                      (item.isInstall || item.isGame || item.isActive)
+                        ? ((item as any).isPaused ? 'bg-white/5 border-white/10 text-gray-500' : 'bg-gold/10 border-gold/20 text-gold')
+                        : 'bg-white/5 border-white/10 text-gray-400'
+                    }`}>
+                      {item.icon}
+                    </div>
+                  )}
+                  <span className={`relative z-10 text-[11px] text-center font-semibold leading-tight ${(item.isInstall || item.isGame || item.isActive) ? ((item as any).isPaused ? 'text-gray-500' : 'text-white') : 'text-gray-400'}`}>
+                    {item.name}
                   </span>
-                )}
-                <div className={`w-11 h-11 rounded-xl flex items-center justify-center border ${
-                  (item.isInstall || item.isGame || item.isActive)
-                    ? ((item as any).isPaused ? 'bg-white/5 border-white/10 text-gray-500' : 'bg-gold/10 border-gold/20 text-gold')
-                    : 'bg-white/5 border-white/10 text-gray-400'
-                }`}>
-                  {item.icon}
+                  {subtitle && (
+                    <span className="relative z-10 text-[9px] font-medium text-gold/85 text-center leading-tight">
+                      {subtitle}
+                    </span>
+                  )}
+                  {(item as any).isPaused && (
+                    <span className="relative z-10 text-[9px] font-bold text-red-400 uppercase tracking-wider">{t('more.paused')}</span>
+                  )}
+                  {(!item.isInstall && !item.isGame && !item.isActive) && (
+                    <span className="relative z-10 text-[9px] font-semibold text-gold/75 uppercase tracking-wider">{t('common.comingSoon')}</span>
+                  )}
                 </div>
-                <span className={`text-[11px] text-center font-semibold leading-tight ${(item.isInstall || item.isGame || item.isActive) ? ((item as any).isPaused ? 'text-gray-500' : 'text-white') : 'text-gray-400'}`}>
-                  {item.name}
-                </span>
-                {(item as any).isPaused && (
-                  <span className="text-[9px] font-bold text-red-400 uppercase tracking-wider">{t('more.paused')}</span>
-                )}
-                {(!item.isInstall && !item.isGame && !item.isActive) && (
-                  <span className="text-[9px] font-semibold text-gold/75 uppercase tracking-wider">{t('common.comingSoon')}</span>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       ))}
@@ -5304,308 +5354,6 @@ const renderContent = () => {
   );
 }
 
-const PepeCaveGame = ({ userId, onClose, onBalanceUpdate }: { userId: string; onClose: () => void; onBalanceUpdate: () => void }) => {
-  const { t } = useTranslation();
-  const [roundData, setRoundData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [gameState, setGameState] = useState<'puzzle' | 'cave'>('puzzle');
-  const [isBroken, setIsBroken] = useState(false);
-  const [revealedCell, setRevealedCell] = useState<number | null>(null);
-  const [claiming, setClaiming] = useState(false);
-  const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
-  const [nextRound, setNextRound] = useState<string>('');
-
-  useEffect(() => {
-    // Calculate next round countdown
-    const updateCountdown = () => {
-      const now = new Date();
-      const nextHour = Math.ceil((now.getUTCHours() + 0.1) / 4) * 4;
-      const nextDate = new Date();
-      nextDate.setUTCHours(nextHour % 24, 0, 0, 0);
-      if (nextHour >= 24) nextDate.setUTCDate(nextDate.getUTCDate() + 1);
-      
-      const diff = nextDate.getTime() - now.getTime();
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      setNextRound(`${h}h ${m}m ${s}s`);
-    };
-
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Entry Puzzle State
-  const [puzzleCards, setPuzzleCards] = useState<any[]>([]);
-  const [flipped, setFlipped] = useState<number[]>([]);
-  const [solved, setSolved] = useState<number[]>([]);
-
-  useEffect(() => {
-    // Inject Ad Script for PEPE CAVE
-    const script = document.createElement('script');
-    script.src = "//guidepaparazzisurface.com/in.js";
-    script.async = true;
-    script.setAttribute('data-cfasync', 'false');
-    script.setAttribute('data-clipid', '2109924');
-    document.body.appendChild(script);
-
-    fetchCaveData();
-    initPuzzle();
-
-    return () => {
-      // Cleanup script on game close
-      if (document.body.contains(script)) {
-        document.body.removeChild(script);
-      }
-    };
-  }, []);
-
-  const fetchCaveData = async () => {
-    try {
-      const { data, error } = await supabase.rpc('get_or_create_pepe_cave');
-      if (error) throw error;
-      setRoundData(data[0]);
-    } catch (err: any) {
-      console.error('Cave Fetch Error:', err);
-      setMessage({ type: 'error', text: t('common.error') });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const initPuzzle = () => {
-    const icons = ['gem', 'zap', 'flame', 'star', 'heart', 'moon'];
-    const pairs = [...icons, ...icons]
-      .sort(() => Math.random() - 0.5)
-      .map((icon, id) => ({ id, icon }));
-    setPuzzleCards(pairs);
-    setFlipped([]);
-    setSolved([]);
-  };
-
-  const handleCardClick = (id: number) => {
-    if (flipped.length === 2 || flipped.includes(id) || solved.includes(id)) return;
-
-    if (flipped.length === 1) {
-      const firstId = flipped[0];
-      setFlipped([firstId, id]);
-      if (puzzleCards[firstId].icon === puzzleCards[id].icon) {
-        setSolved(prev => [...prev, firstId, id]);
-        setFlipped([]);
-        if (solved.length + 2 === puzzleCards.length) {
-          setTimeout(() => setGameState('cave'), 1000);
-        }
-      } else {
-        setTimeout(() => setFlipped([]), 1000);
-      }
-    } else {
-      setFlipped([id]);
-    }
-  };
-
-  const handleCaveClick = async (cellId: number) => {
-    if (revealedCell !== null || claiming || roundData.cells[cellId].claimed_by) return;
-
-    // Check if user already claimed this round
-    const hasClaimed = roundData.cells.some((c: any) => c.claimed_by === userId);
-    if (hasClaimed) {
-      setMessage({ type: 'error', text: t('pepe.alreadyExplored') });
-      return;
-    }
-
-    setClaiming(true);
-    try {
-      const amount = roundData.cells[cellId].amount;
-      
-      // Update Supabase via RPC to ensure atomicity
-      const { data, error } = await supabase.rpc('claim_pepe_cave_cell', { 
-        round_id: roundData.id, 
-        cell_idx: cellId 
-      });
-
-      if (error) throw error;
-
-      // Local update for UI
-      const newCells = [...roundData.cells];
-      newCells[cellId].claimed_by = userId;
-      setRoundData({ ...roundData, cells: newCells });
-      
-      setRevealedCell(cellId);
-      onBalanceUpdate();
-      setMessage({ type: 'success', text: t('pepe.revealSuccess', { amount }) });
-    } catch (err: any) {
-      console.error('Claim Error:', err);
-      setMessage({ type: 'error', text: err.message || t('common.error') });
-    } finally {
-      setClaiming(false);
-    }
-  };
-
-  if (loading) return (
-    <div className="flex flex-col items-center justify-center p-12 gap-4">
-      <Loader2 className="w-12 h-12 text-gold animate-spin" />
-      <p className="text-gold font-bold animate-pulse">{t('pepe.entering')}</p>
-    </div>
-  );
-
-  return (
-    <div className="flex flex-col gap-6 relative p-2">
-      <header className="flex items-center gap-4 px-2">
-        <button onClick={onClose} className="p-2 rounded-xl bg-white/5 border border-white/10 text-gray-400 hover:text-white transition-all">
-          <Icon name="arrow-left" className="w-5 h-5" />
-        </button>
-        <div className="flex flex-col">
-          <h2 className="text-xl font-black text-green-500 tracking-tighter flex items-center gap-2">
-            <Icon name="gamepad-2" className="w-5 h-5" /> {t('pepe.title')}
-          </h2>
-          <div className="flex items-center gap-2 text-[10px] text-gray-400 font-bold uppercase tracking-widest">
-            <span className="flex items-center gap-1 text-gold"><Icon name="refresh-cw" className="w-2.5 h-2.5" /> {t('pepe.nextRound')}: {nextRound}</span>
-          </div>
-        </div>
-      </header>
-
-      <div className="glass rounded-[32px] p-4 border-green-500/20 overflow-hidden relative">
-        <AnimatePresence mode="wait">
-          {gameState === 'puzzle' ? (
-            <motion.div 
-              key="puzzle"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, y: -20 }}
-              className="flex flex-col items-center gap-8 py-8"
-            >
-              <div className="text-center">
-                <h3 className="text-xl font-bold text-white mb-2">{t('pepe.gateLocked')}</h3>
-                <p className="text-gray-400 text-xs px-8">{t('pepe.gateDesc')}</p>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                {puzzleCards.map((card) => (
-                  <button 
-                    key={card.id}
-                    onClick={() => handleCardClick(card.id)}
-                    className="w-20 h-20 rounded-2xl relative preserve-3d transition-all duration-500"
-                    style={{ 
-                      transform: flipped.includes(card.id) || solved.includes(card.id) ? 'rotateY(180deg)' : 'none'
-                    }}
-                  >
-                    <div className="absolute inset-0 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center backface-hidden">
-                      <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gold/30">
-                        ?
-                      </div>
-                    </div>
-                    <div className="absolute inset-0 bg-gold/20 border border-gold/50 rounded-2xl flex items-center justify-center backface-hidden rotate-y-180">
-                      <Icon name={card.icon} className="w-8 h-8 text-gold" />
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div 
-              key="cave"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="flex flex-col gap-6"
-            >
-              <div className="flex items-center justify-between px-2 bg-green-500/5 p-3 rounded-2xl border border-green-500/10">
-                <div className="flex flex-col">
-                  <span className="text-[10px] text-gray-500 uppercase font-bold">{t('pepe.rewardTitle')}</span>
-                  <span className="text-lg font-black text-green-400">10,000 PEPE</span>
-                </div>
-                <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center p-1 border border-green-500/30">
-                  <img src="https://coin-images.coingecko.com/coins/images/29850/large/pepe-token.jpeg" alt="PEPE" className="w-full h-full rounded-full" />
-                </div>
-              </div>
-
-              {/* Honeycomb Grid */}
-              <div className="relative overflow-x-auto pb-4 custom-scrollbar">
-                <div 
-                  className="grid grid-cols-10 gap-x-1 gap-y-[10px] min-w-[500px] py-4"
-                  style={{ transform: 'translateX(-10px)' }}
-                >
-                  {roundData.cells.map((cell: any, i: number) => {
-                    const row = Math.floor(i / 10);
-                    const isEvenRow = row % 2 !== 0;
-                    const isClaimed = cell.claimed_by !== null;
-                    const isMine = cell.claimed_by === userId;
-
-                    return (
-                      <button
-                        key={i}
-                        disabled={isClaimed || claiming}
-                        onClick={() => handleCaveClick(i)}
-                        className={`w-12 h-14 relative transition-all duration-300 transform ${isEvenRow ? 'translate-x-6' : ''} ${isRevealedCell(i) ? 'rotate-y-180 scale-110 z-10' : 'hover:scale-105'} flex items-center justify-center`}
-                        style={{
-                          clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)'
-                        }}
-                      >
-                        <div className={`absolute inset-0 preserve-3d transition-all duration-500 ${revealedCell === i ? 'rotate-y-180' : ''}`}>
-                          {/* Face Up (Rock) */}
-                          <div className={`absolute inset-0 backface-hidden flex items-center justify-center border transition-all ${isClaimed ? 'bg-black/40 border-white/5 opacity-30' : 'bg-[#2a303c] border-white/10 shadow-lg shadow-black/50'}`}>
-                            {isClaimed ? (
-                              <Icon name="x" className="w-4 h-4 text-red-500/50" />
-                            ) : (
-                              <div className="flex flex-col items-center gap-0.5 opacity-50">
-                                <Icon name="mountain" className="w-4 h-4 text-gray-500" />
-                              </div>
-                            )}
-                          </div>
-                          {/* Face Down (Reward) */}
-                          <div className="absolute inset-0 backface-hidden rotate-y-180 bg-green-500/20 border border-green-500 flex flex-col items-center justify-center">
-                            <img src="https://coin-images.coingecko.com/coins/images/29850/large/pepe-token.jpeg" alt="P" className="w-5 h-5 rounded-full mb-0.5" />
-                            <span className="text-[10px] font-black text-green-400 leading-none">{cell.amount}</span>
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {message && (
-                <motion.div 
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={`p-4 rounded-2xl text-[11px] font-bold text-center border ${
-                    message.type === 'success' ? 'bg-green-500/10 border-green-500/20 text-green-400' : 'bg-red-500/10 border-red-500/20 text-red-400'
-                  }`}
-                >
-                  {message.text}
-                </motion.div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      <div className="flex flex-col gap-2 p-4 glass rounded-3xl border-white/5">
-        <h4 className="text-[10px] font-bold uppercase text-gray-500 flex items-center gap-2">
-          <Icon name="shield-check" className="w-3 h-3" /> {t('pepe.rulesTitle')}
-        </h4>
-        <ul className="text-[11px] text-gray-400 flex flex-col gap-1.5 list-disc pl-4 leading-relaxed">
-          <li>{t('pepe.rule1')}</li>
-          <li>{t('pepe.rule2')}</li>
-          <li>{t('pepe.rule3')}</li>
-          <li>{t('pepe.rule4')}</li>
-        </ul>
-      </div>
-
-      <button 
-        onClick={onClose}
-        className="w-full py-4 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-sm flex items-center justify-center gap-2 hover:bg-white/10 transition-all active:scale-[0.98]"
-      >
-        <Icon name="arrow-left" className="w-4 h-4" />
-        {t('pepe.goBack')}
-      </button>
-    </div>
-  );
-
-  function isRevealedCell(i: number) {
-    return revealedCell === i;
-  }
-};
 interface NavButtonProps {
   active: boolean;
   onClick: () => void;

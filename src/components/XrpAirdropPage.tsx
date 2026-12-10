@@ -293,8 +293,10 @@ export const XrpAirdropPage: React.FC<XrpAirdropPageProps> = ({
       {/* Dynamic 0s and 1s Arena Backdrop */}
       <BinaryMatrixBackdrop />
 
-      <div className="relative z-10 flex flex-col gap-6">
-        {/* Top Bar */}
+      {/* Outer Moving Neon Page Border */}
+      <div className="relative z-10 neon-airdrop-frame rounded-[28px] p-[2px]">
+        <div className="relative rounded-[26px] bg-[#050811]/82 backdrop-blur-[3px] p-3.5 sm:p-6 flex flex-col gap-6">
+          {/* Top Bar */}
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -332,10 +334,11 @@ export const XrpAirdropPage: React.FC<XrpAirdropPageProps> = ({
         {/* STADIUM / ARENA SCOREBOARD DISPLAY */}
         <section
           aria-label={t('xrpAirdrop.scoreboardTitle') || 'Arena Scoreboard'}
-          className="relative rounded-3xl bg-[#050912]/94 backdrop-blur-md border-2 border-gold/45 shadow-[0_0_55px_rgba(232,193,90,0.18)] overflow-hidden"
+          className="relative neon-scoreboard-frame rounded-3xl p-[2px]"
         >
-          {/* Stadium Light Bezel Top Accent */}
-          <div className="h-1.5 w-full bg-gradient-to-r from-emerald-400/60 via-gold to-emerald-400/60" />
+          <div className="relative rounded-[22px] bg-[#050912]/96 backdrop-blur-md overflow-hidden">
+            {/* Stadium Light Bezel Top Accent */}
+            <div className="h-[2px] w-full bg-gradient-to-r from-emerald-400/70 via-gold to-cyan-400/70" />
 
           {/* Scoreboard Header Marquee */}
           <div className="p-5 sm:p-7 border-b border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gradient-to-b from-gold/[0.08] to-transparent">
@@ -479,6 +482,7 @@ export const XrpAirdropPage: React.FC<XrpAirdropPageProps> = ({
                 </strong>
               </div>
             </div>
+          </div>
           </div>
         </section>
 
@@ -828,6 +832,7 @@ export const XrpAirdropPage: React.FC<XrpAirdropPageProps> = ({
             </form>
           </div>
         </section>
+        </div>
       </div>
     </div>
   );

@@ -298,6 +298,13 @@
     "rule2": "Each cave contains exactly 10,000 PEPE spread across 100 cells.",
     "rule3": "Users can claim only ONE cell per round. Be quick!",
     "rule4": "You must solve the security puzzle to enter the cave each time.",
+    "rule5": "1 Pi Network (PI) is hidden inside one secret cell per round — only 1 lucky explorer receives it.",
+    "piHiddenBadge": "+ 1 PI Hidden",
+    "piFoundBadge": "1 PI Claimed",
+    "piStillHidden": "1 PI (Pi Network) is hidden inside a single cell this round — only 1 lucky explorer wins it!",
+    "piAlreadyFound": "The hidden 1 PI (Pi Network) for this round has already been claimed. PEPE treasures remain!",
+    "piWonByYouBanner": "You uncovered the hidden 1 PI (Pi Network) crystal for this round!",
+    "piWinSuccess": "JACKPOT! You found the hidden 1 PI (Pi Network) + {{amount}} PEPE coins!",
     "goBack": "Go Back"
   },
   "checklist": {

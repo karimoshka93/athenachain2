@@ -108,6 +108,104 @@
   }
 }
 
+@property --neon-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes neon-angle-spin {
+  0% {
+    --neon-angle: 0deg;
+  }
+  100% {
+    --neon-angle: 360deg;
+  }
+}
+
+@keyframes neon-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.neon-airdrop-frame {
+  position: relative;
+  isolation: isolate;
+  background-color: #0b1622;
+  background-image:
+    conic-gradient(
+      from var(--neon-angle),
+      rgba(16, 185, 129, 0.28) 0deg,
+      #10b981 28deg,
+      #22d3ee 58deg,
+      #fce394 88deg,
+      rgba(232, 193, 90, 0.22) 115deg,
+      rgba(16, 185, 129, 0.25) 120deg,
+      #10b981 148deg,
+      #22d3ee 178deg,
+      #fce394 208deg,
+      rgba(232, 193, 90, 0.22) 235deg,
+      rgba(16, 185, 129, 0.25) 240deg,
+      #10b981 268deg,
+      #22d3ee 298deg,
+      #fce394 328deg,
+      rgba(16, 185, 129, 0.28) 360deg
+    );
+  animation: neon-angle-spin 6s linear infinite;
+}
+
+.neon-airdrop-frame::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  z-index: -1;
+  background: inherit;
+  filter: blur(14px);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.neon-scoreboard-frame {
+  position: relative;
+  isolation: isolate;
+  background-color: #16181f;
+  background-image:
+    conic-gradient(
+      from var(--neon-angle),
+      rgba(232, 193, 90, 0.25) 0deg,
+      #fce394 40deg,
+      #22d3ee 85deg,
+      #10b981 125deg,
+      rgba(16, 185, 129, 0.18) 170deg,
+      rgba(232, 193, 90, 0.25) 180deg,
+      #fce394 220deg,
+      #22d3ee 265deg,
+      #10b981 305deg,
+      rgba(232, 193, 90, 0.25) 360deg
+    );
+  animation: neon-angle-spin 4.5s linear infinite;
+}
+
+.neon-scoreboard-frame::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  z-index: -1;
+  background: inherit;
+  filter: blur(16px);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
 body {
   background-color: var(--color-bg-dark);
   background-image:
