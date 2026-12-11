@@ -46,6 +46,7 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
+#variable_conflict use_column
 DECLARE
   v_now_utc TIMESTAMP;
   v_bucket_hour INT;
@@ -93,9 +94,12 @@ BEGIN
 
     v_pi_idx := floor(random() * 100)::INT;
 
-    INSERT INTO public.pepe_cave_rounds_v2 (round_key, cells, pi_cell_index)
-    VALUES (v_round_key, v_cells, v_pi_idx)
-    ON CONFLICT (round_key) DO NOTHING;
+    BEGIN
+      INSERT INTO public.pepe_cave_rounds_v2 (round_key, cells, pi_cell_index)
+      VALUES (v_round_key, v_cells, v_pi_idx);
+    EXCEPTION WHEN unique_violation THEN
+      NULL;
+    END;
   END IF;
 
   RETURN QUERY
@@ -249,3 +253,5 @@ $$;
 
 GRANT EXECUTE ON FUNCTION public.get_or_create_pepe_cave() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.claim_pepe_cave_cell(UUID, INT) TO authenticated;
+
+NOTIFY pgrst, 'reload schema';

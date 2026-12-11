@@ -116,10 +116,15 @@ export const PepeCaveGame: React.FC<PepeCaveGameProps> = ({
     try {
       const { data, error } = await supabase.rpc('get_or_create_pepe_cave');
       if (error) throw error;
-      setRoundData(data[0]);
-    } catch (err) {
+      const round = Array.isArray(data) ? data[0] : data;
+      if (!round || !Array.isArray(round.cells)) {
+        throw new Error('Cave round data is unavailable.');
+      }
+      setRoundData(round);
+      setMessage((prev) => (prev?.type === 'error' ? null : prev));
+    } catch (err: any) {
       console.error('Cave Fetch Error:', err);
-      setMessage({ type: 'error', text: t('common.error') });
+      setMessage({ type: 'error', text: err?.message || t('common.error') });
     } finally {
       setLoading(false);
     }
@@ -373,109 +378,129 @@ export const PepeCaveGame: React.FC<PepeCaveGameProps> = ({
               </div>
 
               {/* Honeycomb Crystal Cavern Grid */}
-              <div className="relative overflow-x-auto pb-3 no-scrollbar">
-                <div
-                  className="grid grid-cols-10 gap-x-1 gap-y-[10px] min-w-[500px] py-3 mx-auto"
-                  style={{ transform: 'translateX(-8px)' }}
-                >
-                  {roundData?.cells?.map((cell: any, i: number) => {
-                    const row = Math.floor(i / 10);
-                    const isEvenRow = row % 2 !== 0;
-                    const isClaimed = cell.claimed_by !== null;
-                    const isMine = cell.claimed_by === userId;
-                    const isJustRevealed = revealedCell === i;
-                    const isPiCell =
-                      Boolean(cell.is_pi) ||
-                      (Boolean(roundData?.pi_found) && roundData?.pi_found_cell === i);
-
-                    return (
-                      <button
-                        type="button"
-                        key={i}
-                        disabled={isClaimed || claiming}
-                        onClick={() => handleCaveClick(i)}
-                        className={`w-12 h-14 relative transition-all duration-300 transform ${
-                          isEvenRow ? 'translate-x-6' : ''
-                        } ${
-                          isJustRevealed
-                            ? 'scale-110 z-20'
-                            : isClaimed
-                              ? 'cursor-not-allowed'
-                              : 'hover:scale-105 cursor-pointer'
-                        } flex items-center justify-center`}
-                        style={{
-                          clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-                        }}
-                      >
-                        <div
-                          className={`absolute inset-0 preserve-3d transition-all duration-500 ${
-                            isJustRevealed ? 'rotate-y-180' : ''
-                          }`}
-                        >
-                          {/* Unexplored Basalt Crystal Hex vs Cleared Hex */}
-                          <div
-                            className={`absolute inset-0 backface-hidden flex items-center justify-center ${
-                              isClaimed
-                                ? isPiCell
-                                  ? 'bg-gradient-to-b from-amber-500/45 to-amber-900/80 border border-gold'
-                                  : isMine
-                                    ? 'bg-emerald-950/80 border border-emerald-400/50'
-                                    : 'bg-[#090C11] opacity-40'
-                                : 'bg-gradient-to-b from-[#293548] via-[#1B2332] to-[#111622] hover:from-[#26413C] hover:to-[#122622]'
-                            }`}
-                          >
-                            {isClaimed ? (
-                              isPiCell ? (
-                                <div className="flex flex-col items-center justify-center">
-                                  <PiCoinEmblem className="w-4 h-4" />
-                                  <span className="font-mono text-[9px] font-extrabold text-gold leading-none mt-0.5">
-                                    1 PI
-                                  </span>
-                                </div>
-                              ) : isMine ? (
-                                <span className="font-mono text-[10px] font-bold text-emerald-300">
-                                  +{cell.amount}
-                                </span>
-                              ) : (
-                                <X className="w-3.5 h-3.5 text-gray-600" />
-                              )
-                            ) : (
-                              <div className="flex flex-col items-center justify-center">
-                                <Mountain className="w-4 h-4 text-emerald-400/55" />
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Revealed Crystal Treasure Face */}
-                          <div
-                            className={`absolute inset-0 backface-hidden rotate-y-180 flex flex-col items-center justify-center p-1 ${
-                              isPiCell
-                                ? 'bg-gradient-to-b from-gold/45 to-amber-900/80'
-                                : 'bg-gradient-to-b from-emerald-500/35 to-emerald-900/60'
-                            }`}
-                          >
-                            {isPiCell ? (
-                              <>
-                                <PiCoinEmblem className="w-4 h-4 mb-0.5" />
-                                <span className="font-mono tabular-nums text-[9px] font-extrabold text-gold leading-none">
-                                  +1 PI
-                                </span>
-                              </>
-                            ) : (
-                              <>
-                                <Gem className="w-4 h-4 text-emerald-300 mb-0.5" />
-                                <span className="font-mono tabular-nums text-[10px] font-extrabold text-white leading-none">
-                                  {cell.amount}
-                                </span>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
+              {!roundData?.cells?.length ? (
+                <div className="py-8 flex flex-col items-center justify-center gap-3 text-center">
+                  <p className="text-xs text-gray-300">
+                    {t('pepe.loadFailed') || 'Could not load the cave grid.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      gameAudio.click();
+                      setLoading(true);
+                      fetchCaveData();
+                    }}
+                    className="min-h-[44px] px-5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold flex items-center gap-2 hover:bg-emerald-500/30 transition-colors cursor-pointer"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    <span>{t('testnet.refresh') || 'Retry'}</span>
+                  </button>
                 </div>
-              </div>
+              ) : (
+                <div className="relative overflow-x-auto pb-3 no-scrollbar">
+                  <div
+                    className="grid grid-cols-10 gap-x-1 gap-y-[10px] min-w-[500px] py-3 mx-auto"
+                    style={{ transform: 'translateX(-8px)' }}
+                  >
+                    {roundData.cells.map((cell: any, i: number) => {
+                      const row = Math.floor(i / 10);
+                      const isEvenRow = row % 2 !== 0;
+                      const isClaimed = cell.claimed_by !== null;
+                      const isMine = cell.claimed_by === userId;
+                      const isJustRevealed = revealedCell === i;
+                      const isPiCell =
+                        Boolean(cell.is_pi) ||
+                        (Boolean(roundData?.pi_found) && roundData?.pi_found_cell === i);
+
+                      return (
+                        <button
+                          type="button"
+                          key={i}
+                          disabled={isClaimed || claiming}
+                          onClick={() => handleCaveClick(i)}
+                          className={`w-12 h-14 relative transition-all duration-300 transform ${
+                            isEvenRow ? 'translate-x-6' : ''
+                          } ${
+                            isJustRevealed
+                              ? 'scale-110 z-20'
+                              : isClaimed
+                                ? 'cursor-not-allowed'
+                                : 'hover:scale-105 cursor-pointer'
+                          } flex items-center justify-center`}
+                          style={{
+                            clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
+                          }}
+                        >
+                          <div
+                            className={`absolute inset-0 preserve-3d transition-all duration-500 ${
+                              isJustRevealed ? 'rotate-y-180' : ''
+                            }`}
+                          >
+                            {/* Unexplored Basalt Crystal Hex vs Cleared Hex */}
+                            <div
+                              className={`absolute inset-0 backface-hidden flex items-center justify-center ${
+                                isClaimed
+                                  ? isPiCell
+                                    ? 'bg-gradient-to-b from-amber-500/45 to-amber-900/80 border border-gold'
+                                    : isMine
+                                      ? 'bg-emerald-950/80 border border-emerald-400/50'
+                                      : 'bg-[#090C11] opacity-40'
+                                  : 'bg-gradient-to-b from-[#293548] via-[#1B2332] to-[#111622] hover:from-[#26413C] hover:to-[#122622]'
+                              }`}
+                            >
+                              {isClaimed ? (
+                                isPiCell ? (
+                                  <div className="flex flex-col items-center justify-center">
+                                    <PiCoinEmblem className="w-4 h-4" />
+                                    <span className="font-mono text-[9px] font-extrabold text-gold leading-none mt-0.5">
+                                      1 PI
+                                    </span>
+                                  </div>
+                                ) : isMine ? (
+                                  <span className="font-mono text-[10px] font-bold text-emerald-300">
+                                    +{cell.amount}
+                                  </span>
+                                ) : (
+                                  <X className="w-3.5 h-3.5 text-gray-600" />
+                                )
+                              ) : (
+                                <div className="flex flex-col items-center justify-center">
+                                  <Mountain className="w-4 h-4 text-emerald-400/55" />
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Revealed Crystal Treasure Face */}
+                            <div
+                              className={`absolute inset-0 backface-hidden rotate-y-180 flex flex-col items-center justify-center p-1 ${
+                                isPiCell
+                                  ? 'bg-gradient-to-b from-gold/45 to-amber-900/80'
+                                  : 'bg-gradient-to-b from-emerald-500/35 to-emerald-900/60'
+                              }`}
+                            >
+                              {isPiCell ? (
+                                <>
+                                  <PiCoinEmblem className="w-4 h-4 mb-0.5" />
+                                  <span className="font-mono tabular-nums text-[9px] font-extrabold text-gold leading-none">
+                                    +1 PI
+                                  </span>
+                                </>
+                              ) : (
+                                <>
+                                  <Gem className="w-4 h-4 text-emerald-300 mb-0.5" />
+                                  <span className="font-mono tabular-nums text-[10px] font-extrabold text-white leading-none">
+                                    {cell.amount}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {message && (
                 <motion.div
