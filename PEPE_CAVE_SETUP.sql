@@ -128,7 +128,19 @@ END;
 $$;
 
 -- 3. RPC: Claim one cell in the active round (atomic single-winner check for the hidden 1 PI)
-DROP FUNCTION IF EXISTS public.claim_pepe_cave_cell(UUID, INT);
+DO $$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT oid::regprocedure AS sig
+    FROM pg_proc
+    WHERE proname = 'claim_pepe_cave_cell'
+      AND pronamespace = 'public'::regnamespace
+  LOOP
+    EXECUTE 'DROP FUNCTION IF EXISTS ' || r.sig || ';';
+  END LOOP;
+END $$;
 
 CREATE OR REPLACE FUNCTION public.claim_pepe_cave_cell(round_id UUID, cell_idx INT)
 RETURNS JSONB
